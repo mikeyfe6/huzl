@@ -121,7 +121,8 @@
             "travel": "Travel",
             "pet": "Pet",
             "care": "Selfcare",
-            "health": "Health"
+            "health": "Health",
+            "donations": "Donations"
         },
         "frequency": {
             "daily": "Daily",
@@ -133,6 +134,7 @@
         },
         "button": {
             "addExpense": "Add Expense",
+            "expenseAdded": "Expense added",
             "updateExpense": "Update Expense"
         },
         "yourExpenses": "Your Expenses",

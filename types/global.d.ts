@@ -107,7 +107,8 @@ declare global {
         | "travel"
         | "pet"
         | "care"
-        | "health";
+        | "health"
+        | "donations";
 
     type Frequency = "daily" | "weekly" | "monthly" | "quarterly" | "halfyearly" | "yearly";
 

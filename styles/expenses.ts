@@ -3,8 +3,10 @@ import { Platform, StyleSheet } from "react-native";
 import {
     businessColor,
     careColor,
+    donationsColor,
     entertainmentColor,
     familyColor,
+    greenColor,
     healthColor,
     housingColor,
     investColor,
@@ -15,6 +17,7 @@ import {
     slateColor,
     taxesColor,
     travelColor,
+    whiteColor,
 } from "@/constants/theme";
 import {
     baseBlank,
@@ -122,8 +125,15 @@ export const getExpensesStyles = (theme: any) =>
         button: {
             ...baseButton(),
         },
+        buttonSuccess: {
+            backgroundColor: whiteColor,
+            borderColor: greenColor,
+        },
         buttonText: {
             ...baseButtonText,
+        },
+        buttonSuccessText: {
+            color: greenColor,
         },
         expenseHeader: {
             ...baseFlex("space-between", "center"),
@@ -249,6 +259,10 @@ export const getExpensesStyles = (theme: any) =>
         badgeHealth: {
             backgroundColor: healthColor + "50",
             borderColor: healthColor,
+        },
+        badgeDonations: {
+            backgroundColor: donationsColor + "50",
+            borderColor: donationsColor,
         },
         badgeText: {
             ...baseSemiBold,

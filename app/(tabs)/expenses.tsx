@@ -33,6 +33,7 @@ import {
     businessColor,
     careColor,
     Colors,
+    donationsColor,
     entertainmentColor,
     familyColor,
     healthColor,
@@ -64,6 +65,7 @@ export default function ExpensesScreen() {
     const [category, setCategory] = useState<Category>("personal");
     const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
     const [loading, setLoading] = useState(false);
+    const [expenseAdded, setExpenseAdded] = useState(false);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [sortOption, setSortOption] = useState<SortOption>("default");
     const [sortModalVisible, setSortModalVisible] = useState(false);
@@ -81,6 +83,12 @@ export default function ExpensesScreen() {
     const theme = Colors[colorScheme ?? "light"];
     const styles = useMemo(() => getExpensesStyles(theme), [theme]);
 
+    useEffect(() => {
+        if (!expenseAdded) return;
+        const timeout = setTimeout(() => setExpenseAdded(false), 5000);
+        return () => clearTimeout(timeout);
+    }, [expenseAdded]);
+
     const categoryLabelMap = useMemo(
         () => ({
             personal: t("expenses.category.personal"),
@@ -94,6 +102,7 @@ export default function ExpensesScreen() {
             pet: t("expenses.category.pet"),
             care: t("expenses.category.care"),
             health: t("expenses.category.health"),
+            donations: t("expenses.category.donations"),
         }),
         [t],
     );
@@ -169,6 +178,7 @@ export default function ExpensesScreen() {
             pet: 0,
             care: 0,
             health: 0,
+            donations: 0,
         };
         for (const e of expenses) {
             if (!e.active) continue;
@@ -193,6 +203,7 @@ export default function ExpensesScreen() {
             "pet",
             "care",
             "health",
+            "donations",
         ].filter((cat) => expenses.some((e) => e.active && e.category === cat)) as Category[];
     }, [expenses]);
 
@@ -429,6 +440,7 @@ export default function ExpensesScreen() {
                     setExpenseAmount("");
                     setFrequency("monthly");
                     setCategory("personal");
+                    setExpenseAdded(true);
                 }
             }
         } finally {
@@ -516,6 +528,7 @@ export default function ExpensesScreen() {
     const petYearlySpend = totals.pet;
     const careYearlySpend = totals.care;
     const healthYearlySpend = totals.health;
+    const donationsYearlySpend = totals.donations;
 
     useEffect(() => {
         if (availableCategories.length > 0 && !expenses.some((e) => e.active && e.category === category)) {
@@ -703,6 +716,16 @@ export default function ExpensesScreen() {
                     >
                         <ThemedText>{t("expenses.category.health")}</ThemedText>
                     </Pressable>
+                    <Pressable
+                        style={[styles.categoryOption, category === "donations" && styles.categoryActive]}
+                        onPress={() => setCategory("donations")}
+                        accessibilityRole="radio"
+                        accessibilityState={{
+                            selected: category === "donations",
+                        }}
+                    >
+                        <ThemedText>{t("expenses.category.donations")}</ThemedText>
+                    </Pressable>
                 </View>
 
                 <ThemedText style={styles.label}>{t("expenses.label.frequency")}</ThemedText>
@@ -742,9 +765,18 @@ export default function ExpensesScreen() {
                 </View>
 
                 <View style={styles.buttons}>
-                    <Pressable style={[styles.button, { ...baseGreen }]} onPress={handleCreate}>
-                        <ThemedText style={styles.buttonText}>
-                            {editingId ? t("expenses.button.updateExpense") : t("expenses.button.addExpense")}
+                    <Pressable
+                        style={[styles.button, !editingId && expenseAdded ? styles.buttonSuccess : baseGreen]}
+                        onPress={handleCreate}
+                        disabled={!editingId && expenseAdded}
+                        accessibilityState={{ disabled: !editingId && expenseAdded }}
+                    >
+                        <ThemedText style={[styles.buttonText, !editingId && expenseAdded && styles.buttonSuccessText]}>
+                            {(() => {
+                                if (editingId) return t("expenses.button.updateExpense");
+                                if (expenseAdded) return t("expenses.button.expenseAdded");
+                                return t("expenses.button.addExpense");
+                            })()}
                         </ThemedText>
                     </Pressable>
                     {editingId !== null && (
@@ -1110,6 +1142,28 @@ export default function ExpensesScreen() {
                                 </ThemedText>
                             </ThemedText>
                         )}
+
+                        {donationsYearlySpend > 0 && (
+                            <ThemedText style={styles.totalContent}>
+                                <View
+                                    style={[
+                                        styles.totalDots,
+                                        {
+                                            backgroundColor: donationsColor,
+                                        },
+                                    ]}
+                                />{" "}
+                                <ThemedText style={styles.totalLabel}> {t("expenses.category.donations")}:</ThemedText>{" "}
+                                <ThemedText style={styles.totalInline}>
+                                    <ThemedText style={styles.totalInlineYearly}>
+                                        {formatCurrency(donationsYearlySpend, currencySymbol)}
+                                    </ThemedText>{" "}
+                                    <ThemedText style={styles.totalInlineMonthly}>
+                                        {formatCurrency(donationsYearlySpend / 12, currencySymbol)}
+                                    </ThemedText>
+                                </ThemedText>
+                            </ThemedText>
+                        )}
                     </ThemedView>
 
                     <View style={styles.totalDetails}>
@@ -1222,6 +1276,13 @@ export default function ExpensesScreen() {
                                             dotColor = healthColor;
                                             percent =
                                                 totalYearlySpend > 0 ? (healthYearlySpend / totalYearlySpend) * 100 : 0;
+                                            break;
+                                        case "donations":
+                                            dotColor = donationsColor;
+                                            percent =
+                                                totalYearlySpend > 0 ?
+                                                    (donationsYearlySpend / totalYearlySpend) * 100
+                                                :   0;
                                             break;
                                     }
 

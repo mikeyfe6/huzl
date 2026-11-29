@@ -121,7 +121,8 @@
             "travel": "Reizen",
             "pet": "Huisdier",
             "care": "Zelfzorg",
-            "health": "Gezondheid"
+            "health": "Gezondheid",
+            "donations": "Donaties"
         },
         "frequency": {
             "daily": "Dagelijks",
@@ -133,6 +134,7 @@
         },
         "button": {
             "addExpense": "Uitgave Toevoegen",
+            "expenseAdded": "Uitgave toegevoegd",
             "updateExpense": "Uitgave Bijwerken"
         },
         "yourExpenses": "Jouw Uitgaven",

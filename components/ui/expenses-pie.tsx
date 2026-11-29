@@ -5,6 +5,7 @@ import {
     businessColor,
     careColor,
     Colors,
+    donationsColor,
     entertainmentColor,
     familyColor,
     healthColor,
@@ -28,6 +29,7 @@ const CATEGORY_COLORS: Record<Category, string> = {
     pet: petColor,
     care: careColor,
     health: healthColor,
+    donations: donationsColor,
 };
 
 const CATEGORIES: Category[] = [
@@ -42,6 +44,7 @@ const CATEGORIES: Category[] = [
     "pet",
     "care",
     "health",
+    "donations",
 ];
 
 export function ExpensesPie({ expenses, selectedCategory, onCategorySelect, theme }: Readonly<ExpensePieProps>) {
