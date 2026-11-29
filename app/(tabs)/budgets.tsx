@@ -39,7 +39,7 @@ export default function BudgetsScreen() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
-    const [budgetAdded, setBudgetAdded] = useState(false);
+    const [budgetSuccess, setBudgetSuccess] = useState<{ action: "added" | "updated" } | null>(null);
 
     const selectedBudget = budgets.find((b) => b.id === selectedBudgetId);
     const remainingAmount = selectedBudget ? selectedBudget.total - selectedBudget.spent : 0;
@@ -48,10 +48,10 @@ export default function BudgetsScreen() {
     const styles = useMemo(() => getBudgetsStyles(theme), [theme]);
 
     useEffect(() => {
-        if (!budgetAdded) return;
-        const timeout = setTimeout(() => setBudgetAdded(false), 5000);
+        if (!budgetSuccess) return;
+        const timeout = setTimeout(() => setBudgetSuccess(null), 5000);
         return () => clearTimeout(timeout);
-    }, [budgetAdded]);
+    }, [budgetSuccess]);
 
     const budgetData = useMemo(() => {
         if (budgets.length === 0) {
@@ -269,6 +269,7 @@ export default function BudgetsScreen() {
                 if (!error && Array.isArray(data) && data.length > 0) {
                     setBudgets((prev) => prev.map((b) => (b.id === editingId ? { ...b, ...data[0] } : b)));
                     handleCancelEdit();
+                    setBudgetSuccess({ action: "updated" });
                 }
             } else {
                 const { data, error } = await supabase
@@ -301,7 +302,7 @@ export default function BudgetsScreen() {
                     ]);
                     setBudgetName("");
                     setTotalAmount("");
-                    setBudgetAdded(true);
+                    setBudgetSuccess({ action: "added" });
                 }
             }
         } catch (err) {
@@ -472,14 +473,15 @@ export default function BudgetsScreen() {
 
                 <View style={styles.buttons}>
                     <Pressable
-                        style={[styles.button, !editingId && budgetAdded ? styles.buttonSuccess : baseBlue]}
+                        style={[styles.button, !editingId && budgetSuccess ? styles.buttonSuccess : baseBlue]}
                         onPress={handleCreateBudget}
-                        disabled={loading || (!editingId && budgetAdded)}
-                        accessibilityState={{ disabled: loading || (!editingId && budgetAdded) }}
+                        disabled={loading || (!editingId && !!budgetSuccess)}
+                        accessibilityState={{ disabled: loading || (!editingId && !!budgetSuccess) }}
                     >
-                        <ThemedText style={[styles.buttonText, !editingId && budgetAdded && styles.buttonSuccessText]}>
+                        <ThemedText style={[styles.buttonText, !editingId && budgetSuccess && styles.buttonSuccessText]}>
                             {editingId ? t("budgets.button.updateBudget")
-                            : budgetAdded ? t("budgets.button.budgetAdded")
+                            : budgetSuccess?.action === "added" ? t("budgets.button.budgetAdded")
+                            : budgetSuccess?.action === "updated" ? t("budgets.button.budgetUpdated")
                             : t("budgets.button.addBudget")}
                         </ThemedText>
                     </Pressable>

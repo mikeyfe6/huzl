@@ -135,6 +135,7 @@
         "button": {
             "addExpense": "Add Expense",
             "expenseAdded": "Expense Added",
+            "expenseUpdated": "Expense Updated",
             "updateExpense": "Update Expense"
         },
         "yourExpenses": "Your Expenses",
@@ -186,6 +187,7 @@
         "button": {
             "addBudget": "Add Budget",
             "budgetAdded": "Budget Added",
+            "budgetUpdated": "Budget Updated",
             "updateBudget": "Update Budget",
             "addExpense": "Add Expense",
             "updateExpense": "Update Expense"
@@ -215,6 +217,7 @@
         "button": {
             "addDebt": "Add Debt",
             "debtAdded": "Debt Added",
+            "debtUpdated": "Debt Updated",
             "updateDebt": "Update Debt"
         },
         "yourDebts": "Your Debts",

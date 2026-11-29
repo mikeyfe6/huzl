@@ -59,7 +59,7 @@ export default function DebtsScreen() {
     const [tempSelectedDate, setTempSelectedDate] = useState<Date | null>(null);
     const [dateInputResetKey, setDateInputResetKey] = useState(0);
     const [loading, setLoading] = useState(false);
-    const [debtAdded, setDebtAdded] = useState(false);
+    const [debtSuccess, setDebtSuccess] = useState<{ action: "added" | "updated" } | null>(null);
     const [sortOption, setSortOption] = useState<SortOption>("default");
     const [sortModalVisible, setSortModalVisible] = useState(false);
 
@@ -71,10 +71,10 @@ export default function DebtsScreen() {
     const styles = useMemo(() => getDebtsStyles(theme, screenWidth), [theme, screenWidth]);
 
     useEffect(() => {
-        if (!debtAdded) return;
-        const timeout = setTimeout(() => setDebtAdded(false), 5000);
+        if (!debtSuccess) return;
+        const timeout = setTimeout(() => setDebtSuccess(null), 5000);
         return () => clearTimeout(timeout);
-    }, [debtAdded]);
+    }, [debtSuccess]);
 
     const handleEditDebt = useCallback((debt: DebtItem) => {
         setName(debt.name);
@@ -228,8 +228,9 @@ export default function DebtsScreen() {
                     .select();
                 if (!error && Array.isArray(data) && data.length > 0) {
                     setDebts((prev) => prev.map((d) => (d.id === editingId ? { ...d, ...data[0] } : d)));
-                    await scheduleDebtPaymentReminder(data[0] as DebtItem);
                     handleCancelEdit();
+                    setDebtSuccess({ action: "updated" });
+                    await scheduleDebtPaymentReminder(data[0] as DebtItem);
                 }
             } else {
                 const { data, error } = await supabase
@@ -251,7 +252,7 @@ export default function DebtsScreen() {
                     setPayPerMonth("");
                     setNextPaymentDate("");
                     setDateInputResetKey((key) => key + 1);
-                    setDebtAdded(true);
+                    setDebtSuccess({ action: "added" });
                     await scheduleDebtPaymentReminder(data as DebtItem);
                 }
             }
@@ -544,14 +545,15 @@ export default function DebtsScreen() {
                 }
                 <View style={styles.buttons}>
                     <Pressable
-                        style={[styles.button, !editingId && debtAdded ? styles.buttonSuccess : baseOrange]}
+                        style={[styles.button, !editingId && debtSuccess ? styles.buttonSuccess : baseOrange]}
                         onPress={handleAddOrUpdateDebt}
-                        disabled={loading || (!editingId && debtAdded)}
-                        accessibilityState={{ disabled: loading || (!editingId && debtAdded) }}
+                        disabled={loading || (!editingId && !!debtSuccess)}
+                        accessibilityState={{ disabled: loading || (!editingId && !!debtSuccess) }}
                     >
-                        <ThemedText style={[styles.buttonText, !editingId && debtAdded && styles.buttonSuccessText]}>
+                        <ThemedText style={[styles.buttonText, !editingId && debtSuccess && styles.buttonSuccessText]}>
                             {editingId ? t("debts.button.updateDebt")
-                            : debtAdded ? t("debts.button.debtAdded")
+                            : debtSuccess?.action === "added" ? t("debts.button.debtAdded")
+                            : debtSuccess?.action === "updated" ? t("debts.button.debtUpdated")
                             : t("debts.button.addDebt")}
                         </ThemedText>
                     </Pressable>

@@ -65,7 +65,7 @@ export default function ExpensesScreen() {
     const [category, setCategory] = useState<Category>("personal");
     const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
     const [loading, setLoading] = useState(false);
-    const [expenseAdded, setExpenseAdded] = useState(false);
+    const [expenseSuccess, setExpenseSuccess] = useState<{ action: "added" | "updated" } | null>(null);
     const [editingId, setEditingId] = useState<string | null>(null);
     const [sortOption, setSortOption] = useState<SortOption>("default");
     const [sortModalVisible, setSortModalVisible] = useState(false);
@@ -84,10 +84,10 @@ export default function ExpensesScreen() {
     const styles = useMemo(() => getExpensesStyles(theme), [theme]);
 
     useEffect(() => {
-        if (!expenseAdded) return;
-        const timeout = setTimeout(() => setExpenseAdded(false), 5000);
+        if (!expenseSuccess) return;
+        const timeout = setTimeout(() => setExpenseSuccess(null), 5000);
         return () => clearTimeout(timeout);
-    }, [expenseAdded]);
+    }, [expenseSuccess]);
 
     const categoryLabelMap = useMemo(
         () => ({
@@ -401,6 +401,7 @@ export default function ExpensesScreen() {
                     setFrequency("monthly");
                     setCategory("personal");
                     setEditingId(null);
+                    setExpenseSuccess({ action: "updated" });
                 }
             } else {
                 const { data, error } = await supabase
@@ -440,7 +441,7 @@ export default function ExpensesScreen() {
                     setExpenseAmount("");
                     setFrequency("monthly");
                     setCategory("personal");
-                    setExpenseAdded(true);
+                    setExpenseSuccess({ action: "added" });
                 }
             }
         } finally {
@@ -766,15 +767,16 @@ export default function ExpensesScreen() {
 
                 <View style={styles.buttons}>
                     <Pressable
-                        style={[styles.button, !editingId && expenseAdded ? styles.buttonSuccess : baseGreen]}
+                        style={[styles.button, !editingId && expenseSuccess ? styles.buttonSuccess : baseGreen]}
                         onPress={handleCreate}
-                        disabled={!editingId && expenseAdded}
-                        accessibilityState={{ disabled: !editingId && expenseAdded }}
+                        disabled={!editingId && !!expenseSuccess}
+                        accessibilityState={{ disabled: !editingId && !!expenseSuccess }}
                     >
-                        <ThemedText style={[styles.buttonText, !editingId && expenseAdded && styles.buttonSuccessText]}>
+                        <ThemedText style={[styles.buttonText, !editingId && expenseSuccess && styles.buttonSuccessText]}>
                             {(() => {
                                 if (editingId) return t("expenses.button.updateExpense");
-                                if (expenseAdded) return t("expenses.button.expenseAdded");
+                                if (expenseSuccess?.action === "added") return t("expenses.button.expenseAdded");
+                                if (expenseSuccess?.action === "updated") return t("expenses.button.expenseUpdated");
                                 return t("expenses.button.addExpense");
                             })()}
                         </ThemedText>
