@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-import { redColor, slateColor, whiteColor } from "@/constants/theme";
+import { orangeColor, redColor, slateColor, whiteColor } from "@/constants/theme";
 import {
     baseBlank,
     baseBlur,
@@ -115,7 +115,12 @@ export const getDebtsStyles = (theme: any, screenWidth = 0) =>
         button: {
             ...baseButton(),
         },
+        buttonSuccess: {
+            backgroundColor: whiteColor,
+            borderColor: orangeColor,
+        },
         buttonText: { ...baseButtonText },
+        buttonSuccessText: { color: orangeColor },
         list: { ...baseList },
         header: {
             marginBottom: 12,

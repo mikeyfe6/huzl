@@ -134,7 +134,7 @@
         },
         "button": {
             "addExpense": "Uitgave Toevoegen",
-            "expenseAdded": "Uitgave toegevoegd",
+            "expenseAdded": "Uitgave Toegevoegd",
             "updateExpense": "Uitgave Bijwerken"
         },
         "yourExpenses": "Jouw Uitgaven",
@@ -185,6 +185,7 @@
         },
         "button": {
             "addBudget": "Budget Toevoegen",
+            "budgetAdded": "Budget Toegevoegd",
             "updateBudget": "Budget Bijwerken",
             "addExpense": "Uitgave Toevoegen",
             "updateExpense": "Uitgave Bijwerken"
@@ -213,6 +214,7 @@
         },
         "button": {
             "addDebt": "Schuld Toevoegen",
+            "debtAdded": "Schuld Toegevoegd",
             "updateDebt": "Schuld Bijwerken"
         },
         "yourDebts": "Jouw Schulden",

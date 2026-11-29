@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 
-import { blueColor } from "@/constants/theme";
+import { blueColor, whiteColor } from "@/constants/theme";
 import {
     baseButton,
     baseButtonText,
@@ -45,8 +45,15 @@ export const getBudgetsStyles = (theme: any) =>
             ...baseButton(),
             backgroundColor: blueColor,
         },
+        buttonSuccess: {
+            backgroundColor: whiteColor,
+            borderColor: blueColor,
+        },
         buttonText: {
             ...baseButtonText,
+        },
+        buttonSuccessText: {
+            color: blueColor,
         },
         budgetHeader: {
             ...baseHorizontal,

@@ -59,6 +59,7 @@ export default function DebtsScreen() {
     const [tempSelectedDate, setTempSelectedDate] = useState<Date | null>(null);
     const [dateInputResetKey, setDateInputResetKey] = useState(0);
     const [loading, setLoading] = useState(false);
+    const [debtAdded, setDebtAdded] = useState(false);
     const [sortOption, setSortOption] = useState<SortOption>("default");
     const [sortModalVisible, setSortModalVisible] = useState(false);
 
@@ -68,6 +69,12 @@ export default function DebtsScreen() {
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme ?? "light"];
     const styles = useMemo(() => getDebtsStyles(theme, screenWidth), [theme, screenWidth]);
+
+    useEffect(() => {
+        if (!debtAdded) return;
+        const timeout = setTimeout(() => setDebtAdded(false), 5000);
+        return () => clearTimeout(timeout);
+    }, [debtAdded]);
 
     const handleEditDebt = useCallback((debt: DebtItem) => {
         setName(debt.name);
@@ -239,12 +246,13 @@ export default function DebtsScreen() {
                     .single();
                 if (!error && data) {
                     setDebts((prev) => [data as DebtItem, ...prev]);
-                    await scheduleDebtPaymentReminder(data as DebtItem);
                     setName("");
                     setAmount("");
                     setPayPerMonth("");
                     setNextPaymentDate("");
                     setDateInputResetKey((key) => key + 1);
+                    setDebtAdded(true);
+                    await scheduleDebtPaymentReminder(data as DebtItem);
                 }
             }
         } finally {
@@ -536,12 +544,15 @@ export default function DebtsScreen() {
                 }
                 <View style={styles.buttons}>
                     <Pressable
-                        style={[styles.button, { ...baseOrange }]}
+                        style={[styles.button, !editingId && debtAdded ? styles.buttonSuccess : baseOrange]}
                         onPress={handleAddOrUpdateDebt}
-                        disabled={loading}
+                        disabled={loading || (!editingId && debtAdded)}
+                        accessibilityState={{ disabled: loading || (!editingId && debtAdded) }}
                     >
-                        <ThemedText style={styles.buttonText}>
-                            {editingId ? t("debts.button.updateDebt") : t("debts.button.addDebt")}
+                        <ThemedText style={[styles.buttonText, !editingId && debtAdded && styles.buttonSuccessText]}>
+                            {editingId ? t("debts.button.updateDebt")
+                            : debtAdded ? t("debts.button.debtAdded")
+                            : t("debts.button.addDebt")}
                         </ThemedText>
                     </Pressable>
                     {editingId && (

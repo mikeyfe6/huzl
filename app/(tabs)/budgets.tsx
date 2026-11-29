@@ -39,12 +39,19 @@ export default function BudgetsScreen() {
     const [editingId, setEditingId] = useState<string | null>(null);
     const [editingExpenseId, setEditingExpenseId] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [budgetAdded, setBudgetAdded] = useState(false);
 
     const selectedBudget = budgets.find((b) => b.id === selectedBudgetId);
     const remainingAmount = selectedBudget ? selectedBudget.total - selectedBudget.spent : 0;
 
     const theme = Colors[colorScheme ?? "light"];
     const styles = useMemo(() => getBudgetsStyles(theme), [theme]);
+
+    useEffect(() => {
+        if (!budgetAdded) return;
+        const timeout = setTimeout(() => setBudgetAdded(false), 5000);
+        return () => clearTimeout(timeout);
+    }, [budgetAdded]);
 
     const budgetData = useMemo(() => {
         if (budgets.length === 0) {
@@ -294,6 +301,7 @@ export default function BudgetsScreen() {
                     ]);
                     setBudgetName("");
                     setTotalAmount("");
+                    setBudgetAdded(true);
                 }
             }
         } catch (err) {
@@ -463,9 +471,16 @@ export default function BudgetsScreen() {
                 />
 
                 <View style={styles.buttons}>
-                    <Pressable style={[styles.button, { ...baseBlue }]} onPress={handleCreateBudget} disabled={loading}>
-                        <ThemedText style={styles.buttonText}>
-                            {editingId ? t("budgets.button.updateBudget") : t("budgets.button.addBudget")}
+                    <Pressable
+                        style={[styles.button, !editingId && budgetAdded ? styles.buttonSuccess : baseBlue]}
+                        onPress={handleCreateBudget}
+                        disabled={loading || (!editingId && budgetAdded)}
+                        accessibilityState={{ disabled: loading || (!editingId && budgetAdded) }}
+                    >
+                        <ThemedText style={[styles.buttonText, !editingId && budgetAdded && styles.buttonSuccessText]}>
+                            {editingId ? t("budgets.button.updateBudget")
+                            : budgetAdded ? t("budgets.button.budgetAdded")
+                            : t("budgets.button.addBudget")}
                         </ThemedText>
                     </Pressable>
                     {editingId !== null && (
