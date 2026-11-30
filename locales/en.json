@@ -108,7 +108,7 @@
         },
         "placeholder": {
             "name": "e.g. Spotify",
-            "search": "Search for an expense…"
+            "search": "Search by name, category or amount…"
         },
         "category": {
             "personal": "Personal",

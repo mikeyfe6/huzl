@@ -18,7 +18,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useCurrency } from "@/hooks/use-currency";
 
-import { formatCurrency, formatNumber } from "@/utils/helpers";
+import { formatCurrency, formatNumber, matchesExpenseAmount } from "@/utils/helpers";
 import { supabase } from "@/utils/supabase";
 
 import { ExpenseItem } from "@/components/list/expense-item";
@@ -127,7 +127,8 @@ export default function ExpensesScreen() {
             result = result.filter(
                 (expense) =>
                     expense.name.toLowerCase().includes(normalizedQuery) ||
-                    categoryLabelMap[expense.category].toLowerCase().includes(normalizedQuery),
+                    categoryLabelMap[expense.category].toLowerCase().includes(normalizedQuery) ||
+                    matchesExpenseAmount(expense.amount, expense.yearlyTotal, normalizedQuery),
             );
         }
         if (frequencyFilter) {

@@ -20,6 +20,20 @@ export const formatCurrency = (amount: number, symbol: string): string => {
     return `${symbol} ${formatAmount(amount)}`;
 };
 
+export const matchesExpenseAmount = (amount: number, yearlyTotal: number, query: string): boolean => {
+    if (!/^-?[\d.,]+$/.test(query) || !/\d/.test(query)) return false;
+
+    return [amount, yearlyTotal, yearlyTotal / 12].some((value) => {
+        const displayed = formatAmount(value);
+        const ungrouped = displayed.replaceAll(".", "");
+        return (
+            displayed.includes(query) ||
+            ungrouped.includes(query) ||
+            ungrouped.replace(",", ".").includes(query)
+        );
+    });
+};
+
 /**
  * Capitalize the first letter of a string
  * @param string - The input string
