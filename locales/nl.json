@@ -149,6 +149,13 @@
         "deleteExpense": "Verwijder uitgave",
         "noExpensesInPie": "Geen uitgaven in deze categorie.",
         "noSearchResults": "Geen uitgaven gevonden…",
+        "selectCurrency": "Valuta van de uitgave kiezen",
+        "loadError": "Uitgaven konden niet worden geladen.",
+        "invalidAmount": "Vul een geldig bedrag in.",
+        "rateDate": "Indicatieve wisselkoers van {{date}} via Frankfurter.",
+        "rateUnavailable": "Wisselkoers niet beschikbaar. Omrekening en totalen zijn tijdelijk niet beschikbaar.",
+        "rateLoading": "Wisselkoersen laden…",
+        "rateStale": "Vernieuwen mislukt; de laatst beschikbare wisselkoers wordt gebruikt.",
         "info": {
             "createdAt": "Aangemaakt",
             "updatedAt": "Laatst Bijgewerkt",

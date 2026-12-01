@@ -23,7 +23,7 @@ import {
     baseVertical,
 } from "@/styles/base";
 
-export function CurrencyPickerModal({ visible, onClose, currentSymbol, theme }: Readonly<CurrencyPickerModalProps>) {
+export function CurrencyPickerModal({ visible, onClose, currentSymbol, theme, onSelect }: Readonly<CurrencyPickerModalProps>) {
     const { t } = useTranslation();
     const { refreshUser } = useAuth();
     const availableCurrencies = useAvailableCurrencies();
@@ -31,6 +31,11 @@ export function CurrencyPickerModal({ visible, onClose, currentSymbol, theme }: 
     const [saving, setSaving] = useState(false);
 
     const handleSelect = async (currency: CurrencyItem) => {
+        if (onSelect) {
+            onSelect(currency);
+            onClose();
+            return;
+        }
         setSaving(true);
         try {
             const { error } = await supabase.auth.updateUser({

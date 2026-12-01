@@ -16,12 +16,15 @@ import {
 
 import { useAuth } from "@/hooks/use-auth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
-import { useCurrency } from "@/hooks/use-currency";
+import { useAvailableCurrencies, useCurrency } from "@/hooks/use-currency";
+import { useExchangeRates } from "@/hooks/use-exchange-rates";
 
+import { convertCurrency, formatExchangeRateDate } from "@/utils/exchange-rates";
 import { formatCurrency, formatNumber, matchesExpenseAmount } from "@/utils/helpers";
 import { supabase } from "@/utils/supabase";
 
 import { ExpenseItem } from "@/components/list/expense-item";
+import { CurrencyPickerModal } from "@/components/modal/currency-picker-modal";
 import { FilterFrequencyModal } from "@/components/modal/filter-frequency-modal";
 import { SORT_OPTIONS, SortExpensesModal } from "@/components/modal/sort-expenses-modal";
 import { ThemedText } from "@/components/themed-text";
@@ -50,6 +53,23 @@ import { getExpensesStyles } from "@/styles/expenses";
 
 //  TODO: add date for each expense item, based on frequency
 
+function calculateYearlyTotal(amount: number, freq: Frequency): number {
+    switch (freq) {
+        case "daily":
+            return amount * 365;
+        case "weekly":
+            return amount * 52;
+        case "monthly":
+            return amount * 12;
+        case "quarterly":
+            return amount * 4;
+        case "halfyearly":
+            return amount * 2;
+        case "yearly":
+            return amount;
+    }
+}
+
 export default function ExpensesScreen() {
     const { t } = useTranslation();
     const { user, refreshUser } = useAuth();
@@ -63,7 +83,9 @@ export default function ExpensesScreen() {
     const [expenseAmount, setExpenseAmount] = useState("");
     const [frequency, setFrequency] = useState<Frequency>("monthly");
     const [category, setCategory] = useState<Category>("personal");
-    const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
+    const [storedExpenses, setExpenses] = useState<ExpenseItem[]>([]);
+    const [expenseCurrency, setExpenseCurrency] = useState<string | null>(null);
+    const [currencyModalVisible, setCurrencyModalVisible] = useState(false);
     const [loading, setLoading] = useState(false);
     const [expenseSuccess, setExpenseSuccess] = useState<{ action: "added" | "updated" } | null>(null);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -78,7 +100,32 @@ export default function ExpensesScreen() {
 
     const { width: screenWidth } = useWindowDimensions();
 
-    const { symbol: currencySymbol } = useCurrency();
+    const { symbol: currencySymbol, code: currencyCode } = useCurrency();
+    const availableCurrencies = useAvailableCurrencies();
+    const selectedCurrency = expenseCurrency ?? currencyCode;
+    const selectedSymbol =
+        availableCurrencies.find((item) => item.code === selectedCurrency)?.symbol ?? selectedCurrency;
+    const needsRates =
+        selectedCurrency !== currencyCode || storedExpenses.some((expense) => expense.currency_code !== currencyCode);
+    const { rates, error: ratesError } = useExchangeRates(needsRates);
+    const previewAmount =
+        expenseAmount.trim() ? convertCurrency(Number(expenseAmount), selectedCurrency, currencyCode, rates) : null;
+    const expenses = useMemo(
+        () =>
+            storedExpenses.map((expense) => {
+                const convertedAmount = convertCurrency(expense.amount, expense.currency_code, currencyCode, rates);
+                return {
+                    ...expense,
+                    convertedAmount,
+                    yearlyTotal:
+                        convertedAmount === null ?
+                            Number.NaN
+                        :   calculateYearlyTotal(convertedAmount, expense.frequency),
+                };
+            }),
+        [storedExpenses, currencyCode, rates],
+    );
+    const totalsAvailable = expenses.every((expense) => !expense.active || expense.convertedAmount !== null);
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme ?? "light"];
     const styles = useMemo(() => getExpensesStyles(theme), [theme]);
@@ -128,7 +175,9 @@ export default function ExpensesScreen() {
                 (expense) =>
                     expense.name.toLowerCase().includes(normalizedQuery) ||
                     categoryLabelMap[expense.category].toLowerCase().includes(normalizedQuery) ||
-                    matchesExpenseAmount(expense.amount, expense.yearlyTotal, normalizedQuery),
+                    matchesExpenseAmount(expense.amount, expense.yearlyTotal, normalizedQuery) ||
+                    (expense.convertedAmount !== null &&
+                        matchesExpenseAmount(expense.convertedAmount, expense.yearlyTotal, normalizedQuery)),
             );
         }
         if (frequencyFilter) {
@@ -211,6 +260,7 @@ export default function ExpensesScreen() {
     const handleEdit = useCallback((expense: ExpenseItem) => {
         setExpenseName(expense.name);
         setExpenseAmount(expense.amount.toFixed(2));
+        setExpenseCurrency(expense.currency_code);
         setFrequency(expense.frequency);
         setCategory(expense.category);
         setEditingId(expense.id);
@@ -330,31 +380,15 @@ export default function ExpensesScreen() {
         }
     };
 
-    const calculateYearlyTotal = (amount: number, freq: Frequency): number => {
-        const num = Number.parseFloat(amount.toString());
-        if (Number.isNaN(num)) return 0;
-
-        switch (freq) {
-            case "daily":
-                return num * 365;
-            case "weekly":
-                return num * 52;
-            case "monthly":
-                return num * 12;
-            case "quarterly":
-                return num * 4;
-            case "halfyearly":
-                return num * 2;
-            case "yearly":
-                return num;
-            default:
-                return 0;
-        }
-    };
-
     const handleCreate = async () => {
         if (!user) return;
         if (!expenseName.trim() || !expenseAmount.trim()) return;
+        const amountInput = Number(expenseAmount);
+        if (!Number.isFinite(amountInput)) {
+            if (Platform.OS === "web") alert(t("expenses.invalidAmount"));
+            else Alert.alert(t("expenses.invalidAmount"));
+            return;
+        }
 
         setLoading(true);
         try {
@@ -363,7 +397,8 @@ export default function ExpensesScreen() {
                     .from("expenses")
                     .update({
                         name: expenseName,
-                        amount: Number.parseFloat(expenseAmount),
+                        amount: amountInput,
+                        currency_code: selectedCurrency,
                         frequency,
                         category,
                     })
@@ -387,6 +422,8 @@ export default function ExpensesScreen() {
                                     id: data.id,
                                     name: data.name,
                                     amount,
+                                    currency_code: data.currency_code,
+                                    convertedAmount: null,
                                     frequency: data.frequency as Frequency,
                                     category: (data.category as Category) ?? "personal",
                                     yearlyTotal: calculateYearlyTotal(amount, data.frequency as Frequency),
@@ -399,6 +436,7 @@ export default function ExpensesScreen() {
                     );
                     setExpenseName("");
                     setExpenseAmount("");
+                    setExpenseCurrency(null);
                     setFrequency("monthly");
                     setCategory("personal");
                     setEditingId(null);
@@ -410,7 +448,8 @@ export default function ExpensesScreen() {
                     .insert({
                         user_id: user.id,
                         name: expenseName,
-                        amount: Number.parseFloat(expenseAmount),
+                        amount: amountInput,
+                        currency_code: selectedCurrency,
                         frequency,
                         category,
                         active: true,
@@ -430,6 +469,8 @@ export default function ExpensesScreen() {
                         id: data.id,
                         name: data.name,
                         amount,
+                        currency_code: data.currency_code,
+                        convertedAmount: null,
                         frequency: data.frequency as Frequency,
                         category: (data.category as Category) ?? "personal",
                         yearlyTotal: calculateYearlyTotal(amount, data.frequency as Frequency),
@@ -440,6 +481,7 @@ export default function ExpensesScreen() {
                     setExpenses((prev) => [newExpense, ...prev]);
                     setExpenseName("");
                     setExpenseAmount("");
+                    setExpenseCurrency(null);
                     setFrequency("monthly");
                     setCategory("personal");
                     setExpenseSuccess({ action: "added" });
@@ -453,6 +495,7 @@ export default function ExpensesScreen() {
     const handleCancel = () => {
         setExpenseName("");
         setExpenseAmount("");
+        setExpenseCurrency(null);
         setFrequency("monthly");
         setCategory("personal");
         setEditingId(null);
@@ -548,7 +591,7 @@ export default function ExpensesScreen() {
             try {
                 const { data, error } = await supabase
                     .from("expenses")
-                    .select("id,name,amount,frequency,category,active,created_at,updated_at")
+                    .select("id,name,amount,currency_code,frequency,category,active,created_at,updated_at")
                     .order("created_at", { ascending: false })
                     .eq("user_id", user.id);
                 if (!error && data) {
@@ -558,6 +601,8 @@ export default function ExpensesScreen() {
                             id: row.id,
                             name: row.name,
                             amount,
+                            currency_code: row.currency_code,
+                            convertedAmount: null,
                             frequency: row.frequency as Frequency,
                             category: (row.category as Category) ?? "personal",
                             yearlyTotal: calculateYearlyTotal(amount, row.frequency as Frequency),
@@ -568,14 +613,16 @@ export default function ExpensesScreen() {
                     });
                     setExpenses(mapped);
                 } else {
-                    setExpenses([]);
+                    console.error("Failed to load expenses:", error);
+                    if (Platform.OS === "web") alert(`${t("expenses.loadError")} ${error?.message ?? ""}`);
+                    else Alert.alert(t("expenses.loadError"), error?.message);
                 }
             } finally {
                 setLoading(false);
             }
         };
         void fetchExpenses();
-    }, [user]);
+    }, [user, t]);
 
     const Header = (
         <>
@@ -594,17 +641,47 @@ export default function ExpensesScreen() {
                     onChangeText={setExpenseName}
                 />
 
-                <ThemedText style={styles.label}>
-                    {t("expenses.label.amount")} ({currencySymbol})
-                </ThemedText>
-                <TextInput
-                    style={styles.input}
-                    placeholder="0.00"
-                    placeholderTextColor={theme.placeholder}
-                    value={expenseAmount}
-                    onChangeText={(text) => setExpenseAmount(formatNumber(text))}
-                    keyboardType="decimal-pad"
+                <ThemedText style={styles.label}>{t("expenses.label.amount")}</ThemedText>
+                <View style={styles.amountRow}>
+                    <TextInput
+                        style={styles.amountInput}
+                        placeholder="0.00"
+                        placeholderTextColor={theme.placeholder}
+                        value={expenseAmount}
+                        onChangeText={(text) => setExpenseAmount(formatNumber(text))}
+                        keyboardType="decimal-pad"
+                    />
+                    <Pressable
+                        style={styles.currencyButton}
+                        onPress={() => setCurrencyModalVisible(true)}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("expenses.selectCurrency")}
+                    >
+                        <ThemedText style={styles.currencyText}>
+                            {selectedSymbol} ({selectedCurrency})
+                        </ThemedText>
+                        <Ionicons name="chevron-down" size={16} color={theme.inputText} />
+                    </Pressable>
+                </View>
+                <CurrencyPickerModal
+                    visible={currencyModalVisible}
+                    onClose={() => setCurrencyModalVisible(false)}
+                    currentSymbol={selectedSymbol}
+                    onSelect={(currency) => setExpenseCurrency(currency.code)}
+                    theme={theme}
                 />
+                {selectedCurrency !== currencyCode && previewAmount !== null && (
+                    <ThemedText>≈ {formatCurrency(previewAmount, currencySymbol)}</ThemedText>
+                )}
+                {needsRates && (selectedCurrency !== currencyCode || !rates || ratesError) && (
+                    <ThemedText>
+                        {rates ?
+                            `${t("expenses.rateDate", { date: formatExchangeRateDate(rates.date) })}${ratesError ? ` ${t("expenses.rateStale")}` : ""}`
+                        : ratesError ?
+                            t("expenses.rateUnavailable")
+                        :   t("expenses.rateLoading")}
+                    </ThemedText>
+                )}
 
                 <ThemedText style={styles.label}>{t("expenses.label.category")}</ThemedText>
                 <View style={styles.categoryGroup}>
@@ -773,7 +850,9 @@ export default function ExpensesScreen() {
                         disabled={!editingId && !!expenseSuccess}
                         accessibilityState={{ disabled: !editingId && !!expenseSuccess }}
                     >
-                        <ThemedText style={[styles.buttonText, !editingId && expenseSuccess && styles.buttonSuccessText]}>
+                        <ThemedText
+                            style={[styles.buttonText, !editingId && expenseSuccess && styles.buttonSuccessText]}
+                        >
                             {(() => {
                                 if (editingId) return t("expenses.button.updateExpense");
                                 if (expenseSuccess?.action === "added") return t("expenses.button.expenseAdded");
@@ -891,7 +970,7 @@ export default function ExpensesScreen() {
 
     const Footer = (
         <>
-            {expenses.length > 0 && (
+            {expenses.length > 0 && totalsAvailable && (
                 <>
                     <ThemedView style={[styles.totalSection]}>
                         <ThemedText type="subtitle" style={styles.totalTitle}>
@@ -1367,6 +1446,7 @@ export default function ExpensesScreen() {
             <ExpenseItem
                 expense={props.item}
                 currencySymbol={currencySymbol}
+                currencyCode={currencyCode}
                 onToggleActive={handleToggleActive}
                 onEdit={handleEdit}
                 onDelete={confirmDelete}
@@ -1376,7 +1456,17 @@ export default function ExpensesScreen() {
                 t={t}
             />
         ),
-        [currencySymbol, handleToggleActive, handleEdit, confirmDelete, getFrequencyLabel, categoryLabelMap, t, styles],
+        [
+            currencySymbol,
+            currencyCode,
+            handleToggleActive,
+            handleEdit,
+            confirmDelete,
+            getFrequencyLabel,
+            categoryLabelMap,
+            t,
+            styles,
+        ],
     );
 
     return (

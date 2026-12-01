@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 
 import { useAuth } from "@/hooks/use-auth";
 
-const CURRENCY_CONFIGS = [
+export const CURRENCY_CONFIGS = [
     { symbol: "€", code: "EUR", nameKey: "currency.eur" },
     { symbol: "$", code: "USD", nameKey: "currency.usd" },
     { symbol: "£", code: "GBP", nameKey: "currency.gbp" },

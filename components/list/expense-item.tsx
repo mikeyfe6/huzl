@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { memo, useState } from "react";
 import { Pressable, View } from "react-native";
 
+import { CURRENCY_CONFIGS } from "@/hooks/use-currency";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 
 import { ThemedText } from "@/components/themed-text";
@@ -13,6 +14,7 @@ export const ExpenseItem = memo(
     ({
         expense,
         currencySymbol,
+        currencyCode,
         onToggleActive,
         onEdit,
         onDelete,
@@ -22,6 +24,9 @@ export const ExpenseItem = memo(
         t,
     }: ExpenseListProps) => {
         const [showInfoModal, setShowInfoModal] = useState(false);
+        const sourceSymbol =
+            CURRENCY_CONFIGS.find((currency) => currency.code === expense.currency_code)?.symbol ??
+            expense.currency_code;
 
         return (
             <View style={[styles.expenseCard, !expense.active && baseInactive]}>
@@ -33,7 +38,10 @@ export const ExpenseItem = memo(
                         <View style={styles.expenseMeta}>
                             <ThemedText style={styles.expenseLabel}>
                                 <ThemedText style={styles.expenseAmount}>
-                                    {formatCurrency(expense.amount, currencySymbol)}
+                                    {formatCurrency(expense.amount, sourceSymbol)}
+                                    {expense.currency_code !== currencyCode &&
+                                        expense.convertedAmount !== null &&
+                                        ` ≈ ${formatCurrency(expense.convertedAmount, currencySymbol)}`}
                                 </ThemedText>{" "}
                                 - {frequencyLabel}
                             </ThemedText>
@@ -85,14 +93,18 @@ export const ExpenseItem = memo(
                         <View style={styles.expenseYearly}>
                             <ThemedText style={styles.expenseYearlyLabel}>{t("expenses.perYear")}: </ThemedText>
                             <ThemedText style={styles.expenseYearlyValue}>
-                                {formatCurrency(expense.yearlyTotal, currencySymbol)}
+                                {expense.convertedAmount === null ?
+                                    "—"
+                                :   formatCurrency(expense.yearlyTotal, currencySymbol)}
                             </ThemedText>
                         </View>
 
                         <View style={styles.expenseMonthly}>
                             <ThemedText style={styles.expenseMonthlyLabel}> {t("expenses.perMonth")}: </ThemedText>
                             <ThemedText style={styles.expenseMonthlyValue}>
-                                {formatCurrency(expense.yearlyTotal / 12, currencySymbol)}
+                                {expense.convertedAmount === null ?
+                                    "—"
+                                :   formatCurrency(expense.yearlyTotal / 12, currencySymbol)}
                             </ThemedText>
                         </View>
                     </View>

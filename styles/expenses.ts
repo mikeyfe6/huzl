@@ -68,6 +68,27 @@ export const getExpensesStyles = (theme: any) =>
             ...baseInput(theme),
             ...basePadding,
         },
+        amountRow: {
+            ...baseFlex("flex-start", "center"),
+            ...baseInput(theme),
+        },
+        amountInput: {
+            ...baseSize,
+            ...basePadding,
+            flex: 1,
+            color: theme.inputText,
+        },
+        currencyButton: {
+            ...baseFlex("center", "center"),
+            gap: 6,
+            borderLeftWidth: StyleSheet.hairlineWidth,
+            borderLeftColor: theme.inputBorder,
+            paddingHorizontal: 12,
+            minHeight: 44,
+        },
+        currencyText: {
+            ...baseSmall,
+        },
         categoryGroup: {
             ...baseFlex("center"),
             ...baseGap,

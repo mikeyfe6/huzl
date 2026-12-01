@@ -71,6 +71,7 @@ declare global {
 
     interface CurrencyPickerModalProps extends baseModalProps {
         readonly currentSymbol: string;
+        readonly onSelect?: (currency: CurrencyItem) => void;
     }
 
     interface SortModalProps extends baseModalProps {
@@ -130,6 +131,8 @@ declare global {
         extends itemIdProp, itemNameProp, itemAmountProp, itemActiveProp, itemCreatedAtProp, itemUpdatedAtProp {
         frequency: Frequency;
         category: Category;
+        currency_code: string;
+        convertedAmount: number | null;
         yearlyTotal: number;
     }
 
@@ -185,6 +188,7 @@ declare global {
 
     interface ExpenseListProps extends baseItemProps, itemTranslationProp {
         expense: ExpenseItem;
+        currencyCode: string;
         onEdit: (expense: ExpenseItem) => void;
         frequencyLabel: string;
         categoryLabelMap: Record<string, string>;

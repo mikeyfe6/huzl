@@ -8,8 +8,10 @@ import { Image, Platform, Pressable, ScrollView, TextInput, View } from "react-n
 import { useAuth } from "@/hooks/use-auth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useCurrency } from "@/hooks/use-currency";
+import { useExchangeRates } from "@/hooks/use-exchange-rates";
 import { useRefreshContext } from "@/hooks/use-refresh-context";
 
+import { convertCurrency } from "@/utils/exchange-rates";
 import { formatTotalMonthlyIncome } from "@/utils/helpers";
 import { supabase } from "@/utils/supabase";
 
@@ -33,7 +35,9 @@ export default function HomeScreen() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [registrationSuccess, setRegistrationSuccess] = useState(false);
-    const [expenses, setExpenses] = useState<any[]>([]);
+    const [expenses, setExpenses] = useState<{ amount: number; frequency: string; currency_code: string }[] | null>(
+        null,
+    );
     const [budgetExpenses, setBudgetExpenses] = useState<any[]>([]);
     const [debts, setDebts] = useState<any[]>([]);
     const [isSignUp, setIsSignUp] = useState(false);
@@ -43,7 +47,10 @@ export default function HomeScreen() {
     const [incomeDates, setIncomeDates] = useState<{ name: string; next_expected_at: string }[]>([]);
     const [disposableToggle, setDisposableToggle] = useState(0);
 
-    const { symbol: currencySymbol } = useCurrency();
+    const { symbol: currencySymbol, code: currencyCode } = useCurrency();
+    const needsRates = expenses?.some((expense) => expense.currency_code !== currencyCode) ?? false;
+    const { rates } = useExchangeRates(needsRates);
+
     const colorScheme = useColorScheme();
     const theme = Colors[colorScheme ?? "light"];
     const styles = useMemo(() => getIndexStyles(theme), [theme]);
@@ -152,18 +159,20 @@ export default function HomeScreen() {
     };
 
     const monthlyExpenses = useMemo(() => {
+        if (!expenses) return null;
         let monthlyTotal = 0;
         let yearlyTotal = 0;
 
-        expenses.forEach((expense) => {
-            const amount = Number.parseFloat(String(expense.amount));
+        for (const expense of expenses) {
+            const amount = convertCurrency(Number(expense.amount), expense.currency_code, currencyCode, rates);
+            if (amount === null) return null;
             const yearly = calculateYearlyTotal(amount, expense.frequency);
             yearlyTotal += yearly;
             monthlyTotal += yearly / 12;
-        });
+        }
 
         return { monthlyTotal, yearlyTotal };
-    }, [expenses]);
+    }, [expenses, currencyCode, rates]);
 
     const monthlyBudgetExpenses = useMemo(() => {
         if (!budgetExpenses || budgetExpenses.length === 0) return 0;
@@ -177,7 +186,7 @@ export default function HomeScreen() {
     }, [debts]);
 
     const monthlyDisposable = useMemo(() => {
-        if (monthlyIncome === null) return null;
+        if (monthlyIncome === null || monthlyExpenses === null) return null;
         return monthlyIncome - monthlyExpenses.monthlyTotal - monthlyDebts - monthlyBudgetExpenses;
     }, [monthlyIncome, monthlyExpenses, monthlyDebts, monthlyBudgetExpenses]);
 
@@ -249,7 +258,7 @@ export default function HomeScreen() {
                 setMonthlyIncome(null);
                 setHasVariableIncome(false);
                 setIncomeDates([]);
-                setExpenses([]);
+                setExpenses(null);
                 setDebts([]);
                 return;
             }
@@ -310,14 +319,15 @@ export default function HomeScreen() {
 
             supabase
                 .from("expenses")
-                .select("amount,frequency,active")
+                .select("amount,frequency,currency_code,active")
                 .eq("active", true)
                 .eq("user_id", user.id)
                 .then(({ data, error }) => {
                     if (!error && Array.isArray(data)) {
                         setExpenses(data);
                     } else {
-                        setExpenses([]);
+                        console.error("Failed to load expenses:", error);
+                        setExpenses(null);
                     }
                 });
 
@@ -533,7 +543,7 @@ export default function HomeScreen() {
                         </ThemedView>
                     )}
 
-                    {monthlyExpenses.monthlyTotal > 0 && (
+                    {monthlyExpenses !== null && monthlyExpenses.monthlyTotal > 0 && (
                         <ThemedView style={styles.statCard}>
                             <ThemedText style={styles.statLabel}>{t("home.monthlyExpenses")}</ThemedText>
                             <View style={styles.statWrapper}>

@@ -149,6 +149,13 @@
         "deleteExpense": "Delete expense",
         "noExpensesInPie": "No expenses in this category.",
         "noSearchResults": "No expenses found…",
+        "selectCurrency": "Choose expense currency",
+        "loadError": "Could not load expenses.",
+        "invalidAmount": "Enter a valid amount.",
+        "rateDate": "Indicative exchange rate from {{date}} via Frankfurter.",
+        "rateUnavailable": "Exchange rate unavailable. Conversion and totals are temporarily unavailable.",
+        "rateLoading": "Loading exchange rates…",
+        "rateStale": "Refresh failed; using the last available exchange rate.",
         "info": {
             "createdAt": "Created",
             "updatedAt": "Last Updated",
