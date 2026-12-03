@@ -673,16 +673,14 @@ export default function ExpensesScreen() {
                     theme={theme}
                 />
                 {(showPreviewAmount || showExchangeRate) && (
-                    <View style={styles.previewAmountWrapper}>
+                    <View style={styles.previewAmount}>
                         {showPreviewAmount && (
-                            <ThemedText type="bold" style={styles.previewAmount}>
-                                ≈ {formatCurrency(previewAmount, currencySymbol)}
-                            </ThemedText>
+                            <ThemedText type="bold">≈ {formatCurrency(previewAmount, currencySymbol)}</ThemedText>
                         )}
                         {showExchangeRate && (
                             <ThemedText type="alt">
                                 {rates ?
-                                    `(${t("expenses.rateDate", { date: formatExchangeRateDate(rates.date) })}${ratesError ? ` ${t("expenses.rateStale")}` : ""})`
+                                    `[${t("expenses.rateDate", { date: formatExchangeRateDate(rates.date).replaceAll("-", "'") })}${ratesError ? ` ${t("expenses.rateStale")}` : ""}]`
                                 : ratesError ?
                                     t("expenses.rateUnavailable")
                                 :   t("expenses.rateLoading")}

@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     },
     alt: {
         color: mediumGreyColor,
-        fontSize: 14,
+        fontSize: 13.75,
     },
     bold: {
         ...baseBold,
