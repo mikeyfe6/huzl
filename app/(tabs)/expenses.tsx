@@ -81,6 +81,7 @@ export default function ExpensesScreen() {
 
     const [expenseName, setExpenseName] = useState("");
     const [expenseAmount, setExpenseAmount] = useState("");
+    const [amountFocused, setAmountFocused] = useState(false);
     const [frequency, setFrequency] = useState<Frequency>("monthly");
     const [category, setCategory] = useState<Category>("personal");
     const [storedExpenses, setStoredExpenses] = useState<ExpenseItem[]>([]);
@@ -646,11 +647,13 @@ export default function ExpensesScreen() {
                 <ThemedText style={styles.label}>{t("expenses.label.amount")}</ThemedText>
                 <View style={styles.amountRow}>
                     <TextInput
-                        style={styles.amountInput}
+                        style={[styles.amountInput, Platform.OS === "web" && amountFocused && styles.amountInputFocused]}
                         placeholder="0.00"
                         placeholderTextColor={theme.placeholder}
                         value={expenseAmount}
                         onChangeText={(text) => setExpenseAmount(formatNumber(text))}
+                        onFocus={() => setAmountFocused(true)}
+                        onBlur={() => setAmountFocused(false)}
                         keyboardType="decimal-pad"
                     />
                     <Pressable
