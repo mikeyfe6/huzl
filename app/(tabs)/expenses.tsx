@@ -110,6 +110,8 @@ export default function ExpensesScreen() {
     const { rates, error: ratesError } = useExchangeRates(needsRates);
     const previewAmount =
         expenseAmount.trim() ? convertCurrency(Number(expenseAmount), selectedCurrency, currencyCode, rates) : null;
+    const showPreviewAmount = selectedCurrency !== currencyCode && previewAmount !== null;
+    const showExchangeRate = needsRates && (selectedCurrency !== currencyCode || !rates || !!ratesError);
     const expenses = useMemo(
         () =>
             storedExpenses.map((expense) => {
@@ -670,19 +672,24 @@ export default function ExpensesScreen() {
                     onSelect={(currency) => setExpenseCurrency(currency.code)}
                     theme={theme}
                 />
-                {selectedCurrency !== currencyCode && previewAmount !== null && (
-                    <ThemedText>≈ {formatCurrency(previewAmount, currencySymbol)}</ThemedText>
+                {(showPreviewAmount || showExchangeRate) && (
+                    <View style={styles.previewAmountWrapper}>
+                        {showPreviewAmount && (
+                            <ThemedText type="bold" style={styles.previewAmount}>
+                                ≈ {formatCurrency(previewAmount, currencySymbol)}
+                            </ThemedText>
+                        )}
+                        {showExchangeRate && (
+                            <ThemedText type="alt">
+                                {rates ?
+                                    `(${t("expenses.rateDate", { date: formatExchangeRateDate(rates.date) })}${ratesError ? ` ${t("expenses.rateStale")}` : ""})`
+                                : ratesError ?
+                                    t("expenses.rateUnavailable")
+                                :   t("expenses.rateLoading")}
+                            </ThemedText>
+                        )}
+                    </View>
                 )}
-                {needsRates && (selectedCurrency !== currencyCode || !rates || ratesError) && (
-                    <ThemedText>
-                        {rates ?
-                            `${t("expenses.rateDate", { date: formatExchangeRateDate(rates.date) })}${ratesError ? ` ${t("expenses.rateStale")}` : ""}`
-                        : ratesError ?
-                            t("expenses.rateUnavailable")
-                        :   t("expenses.rateLoading")}
-                    </ThemedText>
-                )}
-
                 <ThemedText style={styles.label}>{t("expenses.label.category")}</ThemedText>
                 <View style={styles.categoryGroup}>
                     <Pressable

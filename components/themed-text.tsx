@@ -2,7 +2,7 @@ import { StyleSheet, Text, type TextProps } from "react-native";
 
 import { useThemeColor } from "@/hooks/use-theme-color";
 
-import { lightGreyColor, linkColor, redColor } from "@/constants/theme";
+import { lightGreyColor, linkColor, mediumGreyColor, redColor } from "@/constants/theme";
 import { baseBold, baseSize } from "@/styles/base";
 
 export type ThemedTextProps = TextProps & {
@@ -18,7 +18,9 @@ export type ThemedTextProps = TextProps & {
         | "danger"
         | "label"
         | "logo"
-        | "app";
+        | "app"
+        | "alt"
+        | "bold";
 };
 
 export function ThemedText({ style, lightColor, darkColor, type = "default", ...rest }: ThemedTextProps) {
@@ -38,6 +40,8 @@ export function ThemedText({ style, lightColor, darkColor, type = "default", ...
                 type === "danger" ? styles.danger : undefined,
                 type === "label" ? styles.label : undefined,
                 type === "logo" ? styles.logo : undefined,
+                type === "alt" ? styles.alt : undefined,
+                type === "bold" ? styles.bold : undefined,
                 style,
             ]}
             {...rest}
@@ -88,6 +92,13 @@ const styles = StyleSheet.create({
     },
     label: {
         color: lightGreyColor,
+    },
+    alt: {
+        color: mediumGreyColor,
+        fontSize: 14,
+    },
+    bold: {
+        ...baseBold,
     },
     logo: {
         fontFamily: "BebasNeue-Regular",

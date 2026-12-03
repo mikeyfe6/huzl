@@ -152,7 +152,7 @@
         "selectCurrency": "Valuta van de uitgave kiezen",
         "loadError": "Uitgaven konden niet worden geladen.",
         "invalidAmount": "Vul een geldig bedrag in.",
-        "rateDate": "Indicatieve wisselkoers van {{date}} via Frankfurter.",
+        "rateDate": "Indicatieve koers via Frankfurter · {{date}}",
         "rateUnavailable": "Wisselkoers niet beschikbaar. Omrekening en totalen zijn tijdelijk niet beschikbaar.",
         "rateLoading": "Wisselkoersen laden…",
         "rateStale": "Vernieuwen mislukt; de laatst beschikbare wisselkoers wordt gebruikt.",

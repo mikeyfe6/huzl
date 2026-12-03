@@ -152,7 +152,7 @@
         "selectCurrency": "Choose expense currency",
         "loadError": "Could not load expenses.",
         "invalidAmount": "Enter a valid amount.",
-        "rateDate": "Indicative exchange rate from {{date}} via Frankfurter.",
+        "rateDate": "Indicative rate via Frankfurter · {{date}}",
         "rateUnavailable": "Exchange rate unavailable. Conversion and totals are temporarily unavailable.",
         "rateLoading": "Loading exchange rates…",
         "rateStale": "Refresh failed; using the last available exchange rate.",

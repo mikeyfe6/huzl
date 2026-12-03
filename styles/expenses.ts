@@ -89,6 +89,14 @@ export const getExpensesStyles = (theme: any) =>
         currencyText: {
             ...baseSmall,
         },
+        previewAmountWrapper: {
+            ...baseFlex("flex-start", "center"),
+            ...baseSpace,
+            flexWrap: "wrap",
+        },
+        previewAmount: {
+            paddingLeft: 2,
+        },
         categoryGroup: {
             ...baseFlex("center"),
             ...baseGap,
