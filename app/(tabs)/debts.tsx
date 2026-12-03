@@ -34,7 +34,6 @@ import { Colors, whiteColor } from "@/constants/theme";
 import { baseOrange, baseRed } from "@/styles/base";
 import { getDebtsStyles } from "@/styles/debts";
 
-// TODO: Test android datepicker....
 // TODO: Checken of ik de originele bedrag toon en dan al betaalde bedrag ook ernaast toon...
 
 export default function DebtsScreen() {
@@ -551,10 +550,13 @@ export default function DebtsScreen() {
                         accessibilityState={{ disabled: loading || (!editingId && !!debtSuccess) }}
                     >
                         <ThemedText style={[styles.buttonText, !editingId && debtSuccess && styles.buttonSuccessText]}>
-                            {editingId ? t("debts.button.updateDebt")
-                            : debtSuccess?.action === "added" ? t("debts.button.debtAdded")
-                            : debtSuccess?.action === "updated" ? t("debts.button.debtUpdated")
-                            : t("debts.button.addDebt")}
+                            {editingId ?
+                                t("debts.button.updateDebt")
+                            : debtSuccess?.action === "added" ?
+                                t("debts.button.debtAdded")
+                            : debtSuccess?.action === "updated" ?
+                                t("debts.button.debtUpdated")
+                            :   t("debts.button.addDebt")}
                         </ThemedText>
                     </Pressable>
                     {editingId && (

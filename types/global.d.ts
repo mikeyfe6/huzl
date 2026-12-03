@@ -44,6 +44,10 @@ declare global {
     interface itemUpdatedAtProp {
         readonly updated_at?: string | null;
     }
+
+    interface itemCurrencyCodeProp {
+        readonly currency_code: string;
+    }
     interface itemTranslationProp {
         readonly t: (key: string) => string;
     }
@@ -128,10 +132,16 @@ declare global {
     // items
 
     interface ExpenseItem
-        extends itemIdProp, itemNameProp, itemAmountProp, itemActiveProp, itemCreatedAtProp, itemUpdatedAtProp {
+        extends
+            itemIdProp,
+            itemNameProp,
+            itemAmountProp,
+            itemActiveProp,
+            itemCreatedAtProp,
+            itemUpdatedAtProp,
+            itemCurrencyCodeProp {
         frequency: Frequency;
         category: Category;
-        currency_code: string;
         convertedAmount: number | null;
         yearlyTotal: number;
     }
@@ -163,10 +173,9 @@ declare global {
 
     type IncomeFrequency = "weekly" | "biweekly" | "fourweekly" | "monthly" | "quarterly" | "yearly";
 
-    interface IncomeSource extends itemTypeProp, itemActiveProp {
+    interface IncomeSource extends itemTypeProp, itemActiveProp, itemAmountProp {
         id?: string;
         name?: string;
-        amount: string;
         frequency: IncomeFrequency;
         variable: boolean;
         tracking_started_at: string;

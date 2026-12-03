@@ -20,7 +20,7 @@ import { useAvailableCurrencies, useCurrency } from "@/hooks/use-currency";
 import { useExchangeRates } from "@/hooks/use-exchange-rates";
 
 import { convertCurrency, formatExchangeRateDate } from "@/utils/exchange-rates";
-import { formatCurrency, formatNumber, matchesExpenseAmount } from "@/utils/helpers";
+import { formatCurrency, formatNumber, isExpenseMatch } from "@/utils/helpers";
 import { supabase } from "@/utils/supabase";
 
 import { ExpenseItem } from "@/components/list/expense-item";
@@ -83,7 +83,7 @@ export default function ExpensesScreen() {
     const [expenseAmount, setExpenseAmount] = useState("");
     const [frequency, setFrequency] = useState<Frequency>("monthly");
     const [category, setCategory] = useState<Category>("personal");
-    const [storedExpenses, setExpenses] = useState<ExpenseItem[]>([]);
+    const [storedExpenses, setStoredExpenses] = useState<ExpenseItem[]>([]);
     const [expenseCurrency, setExpenseCurrency] = useState<string | null>(null);
     const [currencyModalVisible, setCurrencyModalVisible] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -175,9 +175,9 @@ export default function ExpensesScreen() {
                 (expense) =>
                     expense.name.toLowerCase().includes(normalizedQuery) ||
                     categoryLabelMap[expense.category].toLowerCase().includes(normalizedQuery) ||
-                    matchesExpenseAmount(expense.amount, expense.yearlyTotal, normalizedQuery) ||
+                    isExpenseMatch(expense.amount, expense.yearlyTotal, normalizedQuery) ||
                     (expense.convertedAmount !== null &&
-                        matchesExpenseAmount(expense.convertedAmount, expense.yearlyTotal, normalizedQuery)),
+                        isExpenseMatch(expense.convertedAmount, expense.yearlyTotal, normalizedQuery)),
             );
         }
         if (frequencyFilter) {
@@ -295,7 +295,7 @@ export default function ExpensesScreen() {
                     .eq("user_id", user.id);
 
                 if (!error) {
-                    setExpenses((prev) =>
+                    setStoredExpenses((prev) =>
                         prev.map((expense) => (expense.id === id ? { ...expense, active: !currentActive } : expense)),
                     );
                 }
@@ -313,7 +313,7 @@ export default function ExpensesScreen() {
             try {
                 const { error } = await supabase.from("expenses").delete().eq("id", id).eq("user_id", user.id);
                 if (!error) {
-                    setExpenses((prev) => prev.filter((expense) => expense.id !== id));
+                    setStoredExpenses((prev) => prev.filter((expense) => expense.id !== id));
                 }
             } finally {
                 setLoading(false);
@@ -415,7 +415,7 @@ export default function ExpensesScreen() {
 
                 if (data) {
                     const amount = Number.parseFloat(String(data.amount));
-                    setExpenses((prev) =>
+                    setStoredExpenses((prev) =>
                         prev.map((exp) =>
                             exp.id === editingId ?
                                 {
@@ -478,7 +478,7 @@ export default function ExpensesScreen() {
                         created_at: data.created_at,
                         updated_at: data.updated_at,
                     };
-                    setExpenses((prev) => [newExpense, ...prev]);
+                    setStoredExpenses((prev) => [newExpense, ...prev]);
                     setExpenseName("");
                     setExpenseAmount("");
                     setExpenseCurrency(null);
@@ -583,7 +583,7 @@ export default function ExpensesScreen() {
 
     useEffect(() => {
         if (!user) {
-            setExpenses([]);
+            setStoredExpenses([]);
             return;
         }
         const fetchExpenses = async () => {
@@ -611,7 +611,7 @@ export default function ExpensesScreen() {
                             updated_at: row.updated_at,
                         };
                     });
-                    setExpenses(mapped);
+                    setStoredExpenses(mapped);
                 } else {
                     console.error("Failed to load expenses:", error);
                     if (Platform.OS === "web") alert(`${t("expenses.loadError")} ${error?.message ?? ""}`);

@@ -33,7 +33,7 @@ export const travelColor = "#E44946";
 export const petColor = "#BD6C3B";
 export const careColor = "#d9b495";
 export const healthColor = "#88B93E";
-export const donationsColor = "#D084B6";
+export const donationsColor = "#d694bf";
 
 export const lightGreyColor = "#ddd";
 export const mediumGreyColor = "#999";

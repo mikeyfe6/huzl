@@ -1,12 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { EXCHANGE_CURRENCIES, convertCurrency, formatExchangeRateDate, parseExchangeRates } from "../utils/exchange-rates.ts";
+import {
+    EXCHANGE_CURRENCIES,
+    convertCurrency,
+    formatExchangeRateDate,
+    parseExchangeRates,
+} from "../utils/exchange-rates.ts";
 
 const response = EXCHANGE_CURRENCIES.filter((code) => code !== "EUR").map((quote) => ({
     base: "EUR",
     quote,
-    rate: quote === "USD" ? 1.25 : quote === "GBP" ? 0.8 : 2,
+    rate:
+        quote === "USD" ? 1.25
+        : quote === "GBP" ? 0.8
+        : 2,
     date: quote === "GBP" ? "2026-11-30" : "2026-12-01",
 }));
 
@@ -27,6 +35,13 @@ test("does not invent conversions for unavailable or invalid rates", () => {
     assert.equal(convertCurrency(10, "USD", "EUR", null), null);
     assert.equal(convertCurrency(10, "XXX", "EUR", parseExchangeRates(response, 1000)), null);
     assert.equal(convertCurrency(Number.NaN, "EUR", "EUR", null), null);
-    assert.throws(() => parseExchangeRates(response.filter((row) => row.quote !== "USD"), 1000));
-    assert.throws(() => parseExchangeRates([...response, { base: "EUR", quote: "USD", rate: 0, date: "2026-12-01" }], 1000));
+    assert.throws(() =>
+        parseExchangeRates(
+            response.filter((row) => row.quote !== "USD"),
+            1000,
+        ),
+    );
+    assert.throws(() =>
+        parseExchangeRates([...response, { base: "EUR", quote: "USD", rate: 0, date: "2026-12-01" }], 1000),
+    );
 });

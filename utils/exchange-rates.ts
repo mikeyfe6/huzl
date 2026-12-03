@@ -16,18 +16,24 @@ export function parseExchangeRates(data: unknown, fetchedAt: number): ExchangeRa
     const dates: string[] = [];
     for (const row of data) {
         if (
-            typeof row !== "object" || row === null ||
-            row.base !== "EUR" || typeof row.quote !== "string" ||
-            typeof row.rate !== "number" || !Number.isFinite(row.rate) || row.rate <= 0 ||
-            typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)
-        ) throw new Error("Invalid exchange rate response");
+            typeof row !== "object" ||
+            row === null ||
+            row.base !== "EUR" ||
+            typeof row.quote !== "string" ||
+            typeof row.rate !== "number" ||
+            !Number.isFinite(row.rate) ||
+            row.rate <= 0 ||
+            typeof row.date !== "string" ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(row.date)
+        )
+            throw new Error("Invalid exchange rate response");
         rates[row.quote] = row.rate;
         dates.push(row.date);
     }
     if (EXCHANGE_CURRENCIES.some((code) => !rates[code]) || dates.length === 0) {
         throw new Error("Missing exchange rates");
     }
-    return { rates, date: dates.sort()[0], fetchedAt };
+    return { rates, date: dates.toSorted((a, b) => a.localeCompare(b))[0], fetchedAt };
 }
 
 export function convertCurrency(amount: number, from: string, to: string, rates: ExchangeRates | null): number | null {

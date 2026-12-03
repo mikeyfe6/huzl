@@ -20,20 +20,6 @@ export const formatCurrency = (amount: number, symbol: string): string => {
     return `${symbol} ${formatAmount(amount)}`;
 };
 
-export const matchesExpenseAmount = (amount: number, yearlyTotal: number, query: string): boolean => {
-    if (!/^-?[\d.,]+$/.test(query) || !/\d/.test(query)) return false;
-
-    return [amount, yearlyTotal, yearlyTotal / 12].some((value) => {
-        const displayed = formatAmount(value);
-        const ungrouped = displayed.replaceAll(".", "");
-        return (
-            displayed.includes(query) ||
-            ungrouped.includes(query) ||
-            ungrouped.replace(",", ".").includes(query)
-        );
-    });
-};
-
 /**
  * Capitalize the first letter of a string
  * @param string - The input string
@@ -90,7 +76,7 @@ export const formatIncomeAverage = (
                 new Date(trackingDate.getFullYear(), trackingDate.getMonth(), 1)
             :   rollingPeriodStart;
         const periodStartString = `${periodStart.getFullYear()}-${String(periodStart.getMonth() + 1).padStart(2, "0")}-01`;
-        
+
         // Include payments already registered later this month, since the month counts as covered
         const monthEnd = new Date(endDate.getFullYear(), endDate.getMonth() + 1, 0);
         const endDateString = `${monthEnd.getFullYear()}-${String(monthEnd.getMonth() + 1).padStart(2, "0")}-${String(monthEnd.getDate()).padStart(2, "0")}`;
@@ -177,4 +163,14 @@ export const formatDate = (dateString: string, locale: string): string => {
     const timePart = date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
     return `${day} ${datePart}, ${timePart}`;
+};
+
+export const isExpenseMatch = (amount: number, yearlyTotal: number, query: string): boolean => {
+    if (!/^-?[\d.,]+$/.test(query) || !/\d/.test(query)) return false;
+
+    return [amount, yearlyTotal, yearlyTotal / 12].some((value) => {
+        const displayed = formatAmount(value);
+        const ungrouped = displayed.replaceAll(".", "");
+        return displayed.includes(query) || ungrouped.includes(query) || ungrouped.replace(",", ".").includes(query);
+    });
 };

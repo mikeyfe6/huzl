@@ -23,7 +23,13 @@ import {
     baseVertical,
 } from "@/styles/base";
 
-export function CurrencyPickerModal({ visible, onClose, currentSymbol, theme, onSelect }: Readonly<CurrencyPickerModalProps>) {
+export function CurrencyPickerModal({
+    visible,
+    onClose,
+    currentSymbol,
+    theme,
+    onSelect,
+}: Readonly<CurrencyPickerModalProps>) {
     const { t } = useTranslation();
     const { refreshUser } = useAuth();
     const availableCurrencies = useAvailableCurrencies();

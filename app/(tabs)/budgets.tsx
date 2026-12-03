@@ -478,11 +478,16 @@ export default function BudgetsScreen() {
                         disabled={loading || (!editingId && !!budgetSuccess)}
                         accessibilityState={{ disabled: loading || (!editingId && !!budgetSuccess) }}
                     >
-                        <ThemedText style={[styles.buttonText, !editingId && budgetSuccess && styles.buttonSuccessText]}>
-                            {editingId ? t("budgets.button.updateBudget")
-                            : budgetSuccess?.action === "added" ? t("budgets.button.budgetAdded")
-                            : budgetSuccess?.action === "updated" ? t("budgets.button.budgetUpdated")
-                            : t("budgets.button.addBudget")}
+                        <ThemedText
+                            style={[styles.buttonText, !editingId && budgetSuccess && styles.buttonSuccessText]}
+                        >
+                            {editingId ?
+                                t("budgets.button.updateBudget")
+                            : budgetSuccess?.action === "added" ?
+                                t("budgets.button.budgetAdded")
+                            : budgetSuccess?.action === "updated" ?
+                                t("budgets.button.budgetUpdated")
+                            :   t("budgets.button.addBudget")}
                         </ThemedText>
                     </Pressable>
                     {editingId !== null && (
