@@ -28,10 +28,10 @@ import { CurrencyPickerModal } from "@/components/modal/currency-picker-modal";
 import { FilterFrequencyModal } from "@/components/modal/filter-frequency-modal";
 import { SORT_OPTIONS, SortExpensesModal } from "@/components/modal/sort-expenses-modal";
 import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
 import { ExpensesPie } from "@/components/ui/expenses-pie";
 import { AuthGate } from "@/components/ui/loading";
 
+import { ThemedView } from "@/components/themed-view";
 import {
     businessColor,
     careColor,
@@ -42,8 +42,10 @@ import {
     healthColor,
     housingColor,
     investColor,
+    mediumGreyColor,
     personalColor,
     petColor,
+    redColor,
     slateColor,
     taxesColor,
     travelColor,
@@ -112,7 +114,7 @@ export default function ExpensesScreen() {
     const previewAmount =
         expenseAmount.trim() ? convertCurrency(Number(expenseAmount), selectedCurrency, currencyCode, rates) : null;
     const showPreviewAmount = selectedCurrency !== currencyCode && previewAmount !== null;
-    const showExchangeRate = needsRates && (selectedCurrency !== currencyCode || !rates || !!ratesError);
+    const showExchangeRate = needsRates && (selectedCurrency !== currencyCode || !rates || ratesError);
     const expenses = useMemo(
         () =>
             storedExpenses.map((expense) => {
@@ -647,7 +649,10 @@ export default function ExpensesScreen() {
                 <ThemedText style={styles.label}>{t("expenses.label.amount")}</ThemedText>
                 <View style={styles.amountRow}>
                     <TextInput
-                        style={[styles.amountInput, Platform.OS === "web" && amountFocused && styles.amountInputFocused]}
+                        style={[
+                            styles.amountInput,
+                            Platform.OS === "web" && amountFocused && styles.amountInputFocused,
+                        ]}
                         placeholder="0.00"
                         placeholderTextColor={theme.placeholder}
                         value={expenseAmount}
@@ -681,12 +686,12 @@ export default function ExpensesScreen() {
                             <ThemedText type="bold">≈ {formatCurrency(previewAmount, currencySymbol)}</ThemedText>
                         )}
                         {showExchangeRate && (
-                            <ThemedText type="alt">
+                            <ThemedText type="alt" style={{ color: ratesError ? redColor : mediumGreyColor }}>
                                 {rates ?
-                                    `[${t("expenses.rateDate", { date: formatExchangeRateDate(rates.date).replaceAll("-", "'") })}${ratesError ? ` ${t("expenses.rateStale")}` : ""}]`
+                                    `[${t(ratesError ? "expenses.rateStale" : "expenses.rateDate", { date: formatExchangeRateDate(rates.date).replaceAll("-", "'") })}]`
                                 : ratesError ?
-                                    t("expenses.rateUnavailable")
-                                :   t("expenses.rateLoading")}
+                                    `[${t("expenses.rateUnavailable")}]`
+                                :   `[${t("expenses.rateLoading")}]`}
                             </ThemedText>
                         )}
                     </View>

@@ -153,9 +153,9 @@
         "loadError": "Uitgaven konden niet worden geladen.",
         "invalidAmount": "Vul een geldig bedrag in.",
         "rateDate": "Indicatieve koers via Frankfurter · {{date}}",
-        "rateUnavailable": "Wisselkoers niet beschikbaar. Omrekening en totalen zijn tijdelijk niet beschikbaar.",
+        "rateUnavailable": "Wisselkoers niet beschikbaar. Omrekening en totalen zijn tijdelijk niet beschikbaar",
         "rateLoading": "Wisselkoersen laden…",
-        "rateStale": "Vernieuwen mislukt; de laatst beschikbare wisselkoers wordt gebruikt.",
+        "rateStale": "Vernieuwen mislukt; de laatst beschikbare wisselkoers van {{date}} wordt gebruikt",
         "info": {
             "createdAt": "Aangemaakt",
             "updatedAt": "Laatst Bijgewerkt",

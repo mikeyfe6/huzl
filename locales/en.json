@@ -153,9 +153,9 @@
         "loadError": "Could not load expenses.",
         "invalidAmount": "Enter a valid amount.",
         "rateDate": "Indicative rate via Frankfurter · {{date}}",
-        "rateUnavailable": "Exchange rate unavailable. Conversion and totals are temporarily unavailable.",
+        "rateUnavailable": "Exchange rate unavailable. Conversion and totals are temporarily unavailable",
         "rateLoading": "Loading exchange rates…",
-        "rateStale": "Refresh failed; using the last available exchange rate.",
+        "rateStale": "Refresh failed; using the last available exchange rate from {{date}}",
         "info": {
             "createdAt": "Created",
             "updatedAt": "Last Updated",
