@@ -31,6 +31,18 @@ test("converts in either direction and between non-euro currencies", () => {
     assert.equal(convertCurrency(10, "USD", "USD", null), 10);
 });
 
+test("parses exchange rates when toSorted is unavailable", () => {
+    const original = Object.getOwnPropertyDescriptor(Array.prototype, "toSorted");
+    try {
+        delete Array.prototype.toSorted;
+        const rates = parseExchangeRates(response, 1000);
+        assert.equal(rates.date, "2026-11-30");
+        assert.equal(convertCurrency(10, "USD", "EUR", rates), 8);
+    } finally {
+        if (original) Object.defineProperty(Array.prototype, "toSorted", original);
+    }
+});
+
 test("does not invent conversions for unavailable or invalid rates", () => {
     assert.equal(convertCurrency(10, "USD", "EUR", null), null);
     assert.equal(convertCurrency(10, "XXX", "EUR", parseExchangeRates(response, 1000)), null);

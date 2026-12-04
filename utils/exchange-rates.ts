@@ -33,7 +33,7 @@ export function parseExchangeRates(data: unknown, fetchedAt: number): ExchangeRa
     if (EXCHANGE_CURRENCIES.some((code) => !rates[code]) || dates.length === 0) {
         throw new Error("Missing exchange rates");
     }
-    return { rates, date: dates.toSorted((a, b) => a.localeCompare(b))[0], fetchedAt };
+    return { rates, date: dates.sort()[0], fetchedAt };
 }
 
 export function convertCurrency(amount: number, from: string, to: string, rates: ExchangeRates | null): number | null {
