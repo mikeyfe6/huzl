@@ -173,9 +173,10 @@ declare global {
 
     type IncomeFrequency = "weekly" | "biweekly" | "fourweekly" | "monthly" | "quarterly" | "yearly";
 
-    interface IncomeSource extends itemTypeProp, itemActiveProp, itemAmountProp {
+    interface IncomeSource extends itemTypeProp, itemActiveProp {
         id?: string;
         name?: string;
+        amount: string;
         frequency: IncomeFrequency;
         variable: boolean;
         tracking_started_at: string;

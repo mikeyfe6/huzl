@@ -46,6 +46,16 @@ const toDateOnly = (date: Date): string => {
     return `${year}-${month}-${day}`;
 };
 
+const formatIncomeSourceLabel = (
+    source: IncomeSource | undefined,
+    fallback: string,
+    t: (key: string) => string,
+): string =>
+    source ? `${t("income.category." + source.type)} · ${t("income.frequency." + source.frequency)}` : t(fallback);
+
+const formatSaveLabel = (saving: boolean, t: (key: string) => string): string =>
+    saving ? t("common.saving") : t("common.save");
+
 function IncomeInput({ initialAmount, onAmountChange, onAmountBlur, placeholderColor, style }: IncomeInputProps) {
     const [localText, setLocalText] = useState(initialAmount);
 
@@ -358,25 +368,11 @@ export default function IncomeScreen() {
         return false;
     }, [sources, originalSources]);
 
-    const saveButtonDisabled = useMemo(() => {
-        if (saving || !hasIncomeChanges) return true;
-
-        const activeSources = sources.filter((src) => src.active !== false);
-
-        if (activeSources.length === 0) return true;
-
-        for (const src of activeSources) {
-            if (src.variable) continue;
-
-            const parsed = Number.parseFloat(formatDecimalSeparator(src.amount));
-
-            if (src.amount.trim() === "" || Number.isNaN(parsed) || parsed < 0) {
-                return true;
-            }
-        }
-
-        return false;
-    }, [saving, hasIncomeChanges, sources]);
+    const saveButtonDisabled =
+        saving ||
+        !hasIncomeChanges ||
+        !sources.some((source) => source.active !== false) ||
+        hasInvalidFixedIncomeAmount(sources);
 
     const total = formatTotalMonthlyIncome(
         sources.map((source) => ({
@@ -796,7 +792,7 @@ export default function IncomeScreen() {
                             onPress={handleSave}
                         >
                             <ThemedText style={styles.saveButtonText}>
-                                {saving ? t("common.saving") : t("common.save")}
+                                {formatSaveLabel(saving, t)}
                             </ThemedText>
                         </Pressable>
                     </ThemedView>
@@ -812,9 +808,7 @@ export default function IncomeScreen() {
                     <View style={styles.modal}>
                         <View style={styles.header}>
                             <ThemedText type="defaultSemiBold">
-                                {selectedSource ?
-                                    `${t("income.category." + selectedSource.type)} · ${t("income.frequency." + selectedSource.frequency)}`
-                                :   t("income.paymentHistory")}
+                                {formatIncomeSourceLabel(selectedSource, "income.paymentHistory", t)}
                             </ThemedText>
                             <Pressable
                                 onPress={() => setPaymentHistoryVisible(false)}
@@ -968,9 +962,7 @@ export default function IncomeScreen() {
                     <View style={styles.modal}>
                         <View style={styles.header}>
                             <ThemedText type="defaultSemiBold">
-                                {nextIncomeSource ?
-                                    `${t("income.category." + nextIncomeSource.type)} · ${t("income.frequency." + nextIncomeSource.frequency)}`
-                                :   t("income.nextIncome")}
+                                {formatIncomeSourceLabel(nextIncomeSource, "income.nextIncome", t)}
                             </ThemedText>
                             <Pressable
                                 onPress={() => setNextIncomeVisible(false)}
@@ -1037,7 +1029,7 @@ export default function IncomeScreen() {
                                 onPress={() => void persistNextIncome(nextIncomeDate)}
                             >
                                 <ThemedText style={styles.saveButtonText}>
-                                    {savingNextIncome ? t("common.saving") : t("common.save")}
+                                    {formatSaveLabel(savingNextIncome, t)}
                                 </ThemedText>
                             </Pressable>
                         </View>
