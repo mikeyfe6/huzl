@@ -3,7 +3,7 @@ import DateTimePicker from "@react-native-community/datetimepicker";
 import { memo, useEffect, useState } from "react";
 import { Modal, Platform, Pressable, TextInput, View } from "react-native";
 
-import { formatAmount, formatCurrency, formatDate, formatNumber } from "@/utils/helpers";
+import { formatAmount, formatCurrency, formatDateTime, formatDebtInstallments, formatDecimalSeparator } from "@/utils/helpers";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -79,9 +79,8 @@ export const DebtItem = memo(
         };
 
         const renderPayPerMonth = () => {
-            if (debt.pay_per_month && debt.pay_per_month > 0) {
-                const months = Math.ceil(debt.amount / debt.pay_per_month);
-                const remainder = debt.amount % debt.pay_per_month;
+            if (debt.pay_per_month && Math.round(debt.pay_per_month * 100) > 0) {
+                const { count: months, remainder } = formatDebtInstallments(debt.amount, debt.pay_per_month);
 
                 if (months === 0) {
                     return <ThemedText style={styles.itemRemaining}>{t("debts.terms")}: 0</ThemedText>;
@@ -208,7 +207,7 @@ export const DebtItem = memo(
                             placeholder={`${t("debts.placeholder.amountPaid")} (${currencySymbol})`}
                             placeholderTextColor={theme.placeholder}
                             value={paymentAmount}
-                            onChangeText={(text) => setPaymentAmount(formatNumber(text))}
+                            onChangeText={(text) => setPaymentAmount(formatDecimalSeparator(text))}
                             keyboardType="decimal-pad"
                             autoFocus
                         />
@@ -354,13 +353,13 @@ export const DebtItem = memo(
                             <ThemedText style={styles.infoValue}>
                                 {debt.updated_at === debt.created_at ?
                                     t("debts.info.noUpdate")
-                                :   formatDate(debt.updated_at ?? debt.created_at, t("seo.lang"))}
+                                :   formatDateTime(debt.updated_at ?? debt.created_at, t("seo.lang"))}
                             </ThemedText>
                         </View>
                         <View style={[styles.infoRow, { ...baseOpacity }]}>
                             <ThemedText style={styles.infoLabel}>{t("debts.info.createdAt")}</ThemedText>
                             <ThemedText style={styles.infoValue} numberOfLines={1} ellipsizeMode="tail">
-                                {formatDate(debt.created_at, t("seo.lang"))}
+                                {formatDateTime(debt.created_at, t("seo.lang"))}
                             </ThemedText>
                         </View>
                     </View>

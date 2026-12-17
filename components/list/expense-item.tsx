@@ -3,7 +3,7 @@ import { memo, useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { CURRENCY_CONFIGS } from "@/hooks/use-currency";
-import { formatCurrency, formatDate } from "@/utils/helpers";
+import { formatCurrency, formatDateTime } from "@/utils/helpers";
 
 import { ThemedText } from "@/components/themed-text";
 
@@ -130,13 +130,13 @@ export const ExpenseItem = memo(
                                 {t("expenses.info.updatedAt")}
                             </ThemedText>
                             <ThemedText style={styles.infoValue}>
-                                {formatDate(expense.updated_at ?? expense.created_at, t("seo.lang"))}
+                                {formatDateTime(expense.updated_at ?? expense.created_at, t("seo.lang"))}
                             </ThemedText>
                         </View>
                         <View style={[styles.infoRow, { ...baseOpacity }]}>
                             <ThemedText style={styles.infoLabel}>{t("expenses.info.createdAt")}</ThemedText>
                             <ThemedText style={styles.infoValue} numberOfLines={1} ellipsizeMode="tail">
-                                {formatDate(expense.created_at, t("seo.lang"))}
+                                {formatDateTime(expense.created_at, t("seo.lang"))}
                             </ThemedText>
                         </View>
                     </View>

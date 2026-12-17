@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useCurrency } from "@/hooks/use-currency";
 
-import { formatAmount, formatNumber } from "@/utils/helpers";
+import { formatAmount, formatDecimalSeparator } from "@/utils/helpers";
 import { supabase } from "@/utils/supabase";
 
 import { BudgetItem, ExpenseItem } from "@/components/list/budget-item";
@@ -467,7 +467,7 @@ export default function BudgetsScreen() {
                     placeholder="0.00"
                     placeholderTextColor={theme.placeholder}
                     value={totalAmount}
-                    onChangeText={(text) => setTotalAmount(formatNumber(text))}
+                    onChangeText={(text) => setTotalAmount(formatDecimalSeparator(text))}
                     keyboardType="decimal-pad"
                 />
 
@@ -546,7 +546,7 @@ export default function BudgetsScreen() {
                         placeholder="0.00"
                         placeholderTextColor={theme.placeholder}
                         value={expenseAmount}
-                        onChangeText={(text) => setExpenseAmount(formatNumber(text))}
+                        onChangeText={(text) => setExpenseAmount(formatDecimalSeparator(text))}
                         keyboardType="decimal-pad"
                     />
 

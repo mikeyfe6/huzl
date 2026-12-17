@@ -19,7 +19,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useCurrency } from "@/hooks/use-currency";
 
-import { formatCurrency, formatNumber } from "@/utils/helpers";
+import { formatCurrency, formatDebtInstallments, formatDecimalSeparator } from "@/utils/helpers";
 import { cancelDebtPaymentReminder, scheduleDebtPaymentReminder } from "@/utils/notifications";
 import { supabase } from "@/utils/supabase";
 
@@ -277,8 +277,8 @@ export default function DebtsScreen() {
         };
 
         const getTermsValue = (item: DebtItem) => {
-            if (!item.pay_per_month || item.pay_per_month <= 0) return Number.MAX_SAFE_INTEGER;
-            return Math.ceil(item.amount / item.pay_per_month);
+            if (!item.pay_per_month || Math.round(item.pay_per_month * 100) <= 0) return Number.MAX_SAFE_INTEGER;
+            return formatDebtInstallments(item.amount, item.pay_per_month).count;
         };
 
         switch (sortOption) {
@@ -411,7 +411,7 @@ export default function DebtsScreen() {
                     placeholder={t("debts.placeholder.totalAmount")}
                     placeholderTextColor={theme.placeholder}
                     value={amount}
-                    onChangeText={(text) => setAmount(formatNumber(text))}
+                    onChangeText={(text) => setAmount(formatDecimalSeparator(text))}
                     keyboardType="decimal-pad"
                 />
                 <ThemedText style={styles.label}>
@@ -422,7 +422,7 @@ export default function DebtsScreen() {
                     placeholder={t("debts.placeholder.monthlyPayment")}
                     placeholderTextColor={theme.placeholder}
                     value={payPerMonth}
-                    onChangeText={(text) => setPayPerMonth(formatNumber(text))}
+                    onChangeText={(text) => setPayPerMonth(formatDecimalSeparator(text))}
                     keyboardType="decimal-pad"
                 />
                 <ThemedText style={styles.label}>{t("debts.label.nextPaymentDate")}</ThemedText>

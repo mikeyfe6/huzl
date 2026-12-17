@@ -20,7 +20,7 @@ import { useAvailableCurrencies, useCurrency } from "@/hooks/use-currency";
 import { useExchangeRates } from "@/hooks/use-exchange-rates";
 
 import { convertCurrency, formatExchangeRateDate } from "@/utils/exchange-rates";
-import { formatCurrency, formatNumber, isExpenseMatch } from "@/utils/helpers";
+import { formatCurrency, formatDecimalSeparator, isExpenseAmountMatch } from "@/utils/helpers";
 import { supabase } from "@/utils/supabase";
 
 import { ExpenseItem } from "@/components/list/expense-item";
@@ -180,9 +180,9 @@ export default function ExpensesScreen() {
                 (expense) =>
                     expense.name.toLowerCase().includes(normalizedQuery) ||
                     categoryLabelMap[expense.category].toLowerCase().includes(normalizedQuery) ||
-                    isExpenseMatch(expense.amount, expense.yearlyTotal, normalizedQuery) ||
+                    isExpenseAmountMatch(expense.amount, expense.yearlyTotal, normalizedQuery) ||
                     (expense.convertedAmount !== null &&
-                        isExpenseMatch(expense.convertedAmount, expense.yearlyTotal, normalizedQuery)),
+                        isExpenseAmountMatch(expense.convertedAmount, expense.yearlyTotal, normalizedQuery)),
             );
         }
         if (frequencyFilter) {
@@ -656,7 +656,7 @@ export default function ExpensesScreen() {
                         placeholder="0.00"
                         placeholderTextColor={theme.placeholder}
                         value={expenseAmount}
-                        onChangeText={(text) => setExpenseAmount(formatNumber(text))}
+                        onChangeText={(text) => setExpenseAmount(formatDecimalSeparator(text))}
                         onFocus={() => setAmountFocused(true)}
                         onBlur={() => setAmountFocused(false)}
                         keyboardType="decimal-pad"

@@ -12,7 +12,7 @@ import { useCurrency } from "@/hooks/use-currency";
 import {
     formatCurrency,
     formatIncomeAverage,
-    formatNumber,
+    formatDecimalSeparator,
     formatTotalMonthlyIncome,
     INCOME_FREQUENCIES,
 } from "@/utils/helpers";
@@ -35,7 +35,7 @@ const hasInvalidFixedIncomeAmount = (sources: ReadonlyArray<IncomeSource>): bool
     sources.some((source) => {
         if (source.active === false || source.variable) return false;
 
-        const amount = Number.parseFloat(formatNumber(source.amount));
+        const amount = Number.parseFloat(formatDecimalSeparator(source.amount));
         return source.amount.trim() === "" || Number.isNaN(amount) || amount < 0;
     });
 
@@ -194,7 +194,7 @@ export default function IncomeScreen() {
     const handleAddPayment = async () => {
         if (!user || !selectedSourceId) return;
 
-        const amount = Number.parseFloat(formatNumber(paymentAmount).trim());
+        const amount = Number.parseFloat(formatDecimalSeparator(paymentAmount).trim());
         const date = new Date(`${paymentDate}T12:00:00`);
         const isValidDate =
             /^\d{4}-\d{2}-\d{2}$/.test(paymentDate) &&
@@ -314,7 +314,7 @@ export default function IncomeScreen() {
     };
 
     const normalizeAmountOnBlur = (idx: number, value: string) => {
-        const normalizedValue = formatNumber(value).trim();
+        const normalizedValue = formatDecimalSeparator(value).trim();
 
         if (normalizedValue === "") {
             updateSource(idx, "amount", normalizedValue);
@@ -368,7 +368,7 @@ export default function IncomeScreen() {
         for (const src of activeSources) {
             if (src.variable) continue;
 
-            const parsed = Number.parseFloat(formatNumber(src.amount));
+            const parsed = Number.parseFloat(formatDecimalSeparator(src.amount));
 
             if (src.amount.trim() === "" || Number.isNaN(parsed) || parsed < 0) {
                 return true;
@@ -381,7 +381,7 @@ export default function IncomeScreen() {
     const total = formatTotalMonthlyIncome(
         sources.map((source) => ({
             ...source,
-            amount: Number.parseFloat(formatNumber(source.amount)),
+            amount: Number.parseFloat(formatDecimalSeparator(source.amount)),
         })),
         payments,
     );
@@ -398,7 +398,7 @@ export default function IncomeScreen() {
     const selectedSource = sources.find((source) => source.id === selectedSourceId);
     const nextIncomeSource = sources.find((source) => source.id === nextIncomeSourceId);
     const getSourceAverage = (source: IncomeSource) => {
-        const parsedAmount = Number.parseFloat(formatNumber(source.amount));
+        const parsedAmount = Number.parseFloat(formatDecimalSeparator(source.amount));
         const sourcePayments = source.id ? payments.filter((payment) => payment.income_id === source.id) : [];
 
         return formatIncomeAverage(
@@ -433,7 +433,7 @@ export default function IncomeScreen() {
                     .update({
                         name: src.name?.trim() || null,
                         type: src.type,
-                        amount: Number.parseFloat(formatNumber(src.amount)) || 0,
+                        amount: Number.parseFloat(formatDecimalSeparator(src.amount)) || 0,
                         frequency: src.frequency,
                         active: src.active !== false,
                         variable: src.variable,
@@ -454,7 +454,7 @@ export default function IncomeScreen() {
                         user_id: user.id,
                         name: src.name?.trim() || null,
                         type: src.type,
-                        amount: Number.parseFloat(formatNumber(src.amount)) || 0,
+                        amount: Number.parseFloat(formatDecimalSeparator(src.amount)) || 0,
                         frequency: src.frequency,
                         active: src.active !== false,
                         variable: src.variable,

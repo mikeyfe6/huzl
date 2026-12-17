@@ -8,7 +8,7 @@ import { Alert, Linking, Platform, Pressable, ScrollView, TextInput, View } from
 import { useAuth } from "@/hooks/use-auth";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 
-import { formatCapitalize } from "@/utils/helpers";
+import { formatCapitalized } from "@/utils/helpers";
 import { supabase } from "@/utils/supabase";
 
 import { ThemedText } from "@/components/themed-text";
@@ -202,7 +202,7 @@ export default function HelpdeskScreen() {
                     {tickets.map((ticket) => (
                         <View key={ticket.id} style={styles.item}>
                             <View style={styles.itemContent}>
-                                <ThemedText type="defaultSemiBold">{formatCapitalize(ticket.type)}</ThemedText>
+                                <ThemedText type="defaultSemiBold">{formatCapitalized(ticket.type)}</ThemedText>
                                 <ThemedText>{ticket.message}</ThemedText>
                                 <ThemedText style={styles.time}>
                                     {new Date(ticket.created_at).toLocaleString()}

@@ -20,12 +20,21 @@ export const formatCurrency = (amount: number, symbol: string): string => {
     return `${symbol} ${formatAmount(amount)}`;
 };
 
+export const formatDebtInstallments = (amount: number, payPerMonth: number): { count: number; remainder: number } => {
+    const amountCents = Math.round(amount * 100);
+    const paymentCents = Math.round(payPerMonth * 100);
+    return {
+        count: Math.ceil(amountCents / paymentCents),
+        remainder: (amountCents % paymentCents) / 100,
+    };
+};
+
 /**
  * Capitalize the first letter of a string
  * @param string - The input string
  * @returns The string with the first letter capitalized
  */
-export const formatCapitalize = (string: string): string => {
+export const formatCapitalized = (string: string): string => {
     return string.charAt(0).toUpperCase() + string.slice(1);
 };
 
@@ -34,7 +43,7 @@ export const formatCapitalize = (string: string): string => {
  * @param value - The input string
  * @returns The string with commas replaced by periods
  */
-export const formatNumber = (value: string): string => {
+export const formatDecimalSeparator = (value: string): string => {
     return value.replaceAll(",", ".");
 };
 
@@ -52,7 +61,7 @@ const INCOME_PAYMENTS_PER_YEAR: Record<string, number> = {
 /**
  * Convert an income amount to its average monthly equivalent
  */
-export const formatToMonthlyIncome = (amount: number, frequency?: string | null): number => {
+export const formatMonthlyIncome = (amount: number, frequency?: string | null): number => {
     const perYear = INCOME_PAYMENTS_PER_YEAR[frequency ?? "monthly"] ?? 12;
     return (amount * perYear) / 12;
 };
@@ -102,7 +111,7 @@ export const formatIncomeAverage = (
 
     if (recentPayments.length === 0) {
         return {
-            amount: formatToMonthlyIncome(fallbackAmount, frequency),
+            amount: formatMonthlyIncome(fallbackAmount, frequency),
             monthsCovered: 0,
             paymentCount: 0,
         };
@@ -143,7 +152,7 @@ export const formatTotalMonthlyIncome = (
         }
         if (!Number.isFinite(source.amount)) return sum;
 
-        return sum + formatToMonthlyIncome(source.amount, source.frequency);
+        return sum + formatMonthlyIncome(source.amount, source.frequency);
     }, 0);
 
 /**
@@ -152,20 +161,20 @@ export const formatTotalMonthlyIncome = (
  * @param locale - The locale to use (e.g., "nl", "en")
  * @returns Formatted string with day abbreviation prefix
  */
-export const formatDate = (dateString: string, locale: string): string => {
+export const formatDateTime = (dateString: string, locale: string): string => {
     const date = new Date(dateString);
     const isEnglish = locale.startsWith("en");
     const dayLength = isEnglish ? 3 : 2;
     const rawDay = date.toLocaleDateString(locale, { weekday: "short" }).slice(0, dayLength);
-    const day = isEnglish ? formatCapitalize(rawDay.toLowerCase()) : rawDay.toLowerCase();
+    const day = isEnglish ? formatCapitalized(rawDay.toLowerCase()) : rawDay.toLowerCase();
     const month = date.toLocaleDateString(locale, { month: "short" }).replace(".", "").slice(0, 3);
-    const datePart = `${date.getDate()} ${isEnglish ? formatCapitalize(month) : month} ${date.getFullYear()}`;
+    const datePart = `${date.getDate()} ${isEnglish ? formatCapitalized(month) : month} ${date.getFullYear()}`;
     const timePart = date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
     return `${day} ${datePart}, ${timePart}`;
 };
 
-export const isExpenseMatch = (amount: number, yearlyTotal: number, query: string): boolean => {
+export const isExpenseAmountMatch = (amount: number, yearlyTotal: number, query: string): boolean => {
     if (!/^-?[\d.,]+$/.test(query) || !/\d/.test(query)) return false;
 
     return [amount, yearlyTotal, yearlyTotal / 12].some((value) => {
